@@ -40,7 +40,7 @@
     <section class="a-dashboard-panels" aria-label="Performance overview">
         <article class="a-panel a-chart-panel">
             <div class="a-panel-header">
-                <div><h2>Order value</h2><p>Last 7 days · excluding cancelled orders</p></div>
+                <div><h2>Sales</h2><p>Last 7 days · excluding cancelled orders</p></div>
 
             </div>
             <div class="a-chart-wrap">
