@@ -3,9 +3,8 @@
 @section('content')
 <div class="a-page-head pos-head pos-no-print">
     <div>
-        <p class="a-eyebrow">COUNTER RECEIPT</p>
         <h1>Walk-in #CP-{{ $order->order_id }}</h1>
-        <p></p>
+
     </div>
     <div class="pos-head-buttons"><a class="pos-btn pos-btn-muted" href="{{ route('admin.pos.history') }}">← Walk-in history</a><button class="pos-btn pos-btn-muted" type="button" data-print-receipt>Print receipt</button></div>
 </div>
@@ -38,7 +37,7 @@
                     @if($item->customizations->isNotEmpty())
                     <small>Extras per item:
                         {{ $item->customizations->map(fn ($c) => $c->addon_quantity . ' × ' . ($c->addOn?->name ?? 'Extra'))->implode(', ') }}
-                        @if($item->quantity > 1) ({{ $item->quantity }} items; quantities apply to each) @endif
+
                     </small>
                     @endif
                     @if($item->removals->isNotEmpty()) <small>Removed: {{ $item->removals->map(fn ($r) => $r->component?->component_name)->filter()->implode(', ') }}</small> @endif
@@ -74,14 +73,14 @@
         <h2>Fulfillment status</h2>
         <p><span class="pos-status {{ $order->order_status === 'Delivered' ? 'pos-status-done' : '' }}">{{ $order->order_status === 'Delivered' ? 'Served' : 'Preparing' }}</span></p>
         @if($order->order_status === 'Preparing')
-        <p>After handing over the order, mark it Served. Stock will update automatically.</p>
+        <p>Mark as Served after handover to deduct stock.</p>
         <form method="POST" action="{{ route('admin.pos.complete', $order->order_id) }}">
             @csrf
             <button class="pos-btn pos-btn-primary pos-record" type="submit">Mark as Served</button>
         </form>
-        <p class="pos-help"></p>
+
         @else
-        <p class="pos-complete-message">✓ This walk-in order is complete. Inventory deduction has already been recorded.</p>
+        <p class="pos-complete-message">✓ Stock deduction recorded.</p>
         @endif
         <a class="pos-btn pos-btn-muted pos-record" href="{{ route('admin.pos.index') }}">+ Start another sale</a>
     </aside>

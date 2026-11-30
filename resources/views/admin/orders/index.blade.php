@@ -3,7 +3,6 @@
 @section('content')
 <div class="a-page-head a-om-head">
     <div>
-        <p class="a-eyebrow">ORDER OPERATIONS</p>
         <h1>Online orders</h1>
     </div>
 
@@ -42,7 +41,7 @@
     @endif
 
     @if ($orders->isEmpty())
-        <div class="a-empty"><span aria-hidden="true">▤</span><strong>No matching orders</strong><p>Clear your filters or try another search term.</p></div>
+        <div class="a-empty"><span aria-hidden="true">▤</span><strong>No matching orders</strong><p>Try another filter or search.</p></div>
     @else
         <div class="a-table-wrap">
             <table class="a-table a-om-table">

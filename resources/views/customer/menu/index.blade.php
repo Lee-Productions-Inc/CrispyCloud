@@ -30,8 +30,8 @@
 @endphp
 
 @section('content')
-<main id="main-content" class="ccm-main min-h-[80vh]">
-    <div class="ccm-container mx-auto w-full">
+<main id="main-content" class="min-h-[80vh] ccm-main">
+    <div class="mx-auto w-full ccm-container">
         <div class="ccm-breadcrumb" aria-label="Current page">
             <span>CHICK'S POPS</span>
             <span class="ccm-breadcrumb-divider" aria-hidden="true">/</span>
@@ -66,7 +66,7 @@
                     <h2 id="ccm-menu-title">Find your favorite.</h2>
                     <p>Select Food or Beverages, then browse by category or search.</p>
                 </div>
-                <form action="{{ route('customer.menu') }}#browse-menu" method="GET" role="search" class="ccm-search-form flex items-center">
+                <form action="{{ route('customer.menu') }}#browse-menu" method="GET" role="search" class="flex items-center ccm-search-form">
                     <input type="hidden" name="section" value="{{ $section }}">
                     @if($categoryId !== null)
                         <input type="hidden" name="category" value="{{ $categoryId }}">
@@ -100,17 +100,7 @@
                 </nav>
             </div>
 
-            @if($section === 'food')
-            <div class="ccm-flavor-bar">
-                <span class="ccm-flavor-label" id="ccm-flavor-label">Explore flavors:</span>
-                <nav aria-labelledby="ccm-flavor-label" class="ccm-flavor-list">
-                    @foreach(['all' => 'All flavors', 'spicy' => 'Spicy', 'cheesy' => 'Cheesy', 'garlic' => 'Garlic & herb'] as $key => $label)
-                        <a href="{{ $flavorLink($key) }}" class="ccm-flavor {{ $flavor === $key ? 'ccm-flavor-active' : '' }}" @if($flavor === $key) aria-current="page" @endif>{{ $label }}</a>
-                    @endforeach
-                </nav>
-            </div>
-
-            @endif
+            
 
             <div class="ccm-results-heading">
                 <div>

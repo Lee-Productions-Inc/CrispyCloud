@@ -10,7 +10,6 @@
 
 <div class="a-page-head a-om-head">
     <div>
-        <p class="a-eyebrow">ORDER MANAGEMENT / #CP-{{ $order->order_id }}</p>
         <h1>Order #CP-{{ $order->order_id }}</h1>
         <p>Placed {{ $order->order_date?->format('F j, Y · h:i A') }}</p>
     </div>
@@ -45,7 +44,7 @@
                 <div><dt>Method</dt><dd>{{ $order->payment?->payment_method ?? 'Not recorded' }}</dd></div>
                 <div><dt>Status</dt><dd>{{ $order->payment?->payment_status ?? 'Not recorded' }}</dd></div>
                 @if($order->payment?->reference_number)
-                    <div><dt>Reference</dt><dd>{{ $order->payment->reference_number }} <small class="a-om-ref-note">(customer-provided; simulated payment)</small></dd></div>
+                    <div><dt>Reference</dt><dd>{{ $order->payment->reference_number }} <small class="a-om-ref-note">(simulated payment)</small></dd></div>
                 @endif
                 @if($order->payment?->payment_date)
                     <div><dt>Recorded at</dt><dd>{{ $order->payment->payment_date->format('M d, Y · h:i A') }}</dd></div>
@@ -54,22 +53,22 @@
             @if($isPaid)
                 @if($order->payment?->payment_method === 'GCash')
                     @if($order->order_status === 'Cancelled')
-                        <p class="a-om-hint">Simulated payment retained for history; excluded from sales.</p>
+                        <p class="a-om-hint">Cancelled: excluded from sales.</p>
                     @endif
                 @else
-                    <div class="a-om-info a-om-info--success">COD payment recorded after cash collection.</div>
+                    <div class="a-om-info a-om-info--success">Cash collected.</div>
                 @endif
             @elseif($canMarkPaid)
                 <form method="POST" action="{{ route('admin.orders.payment.paid', $order->order_id) }}" class="a-om-form a-om-payment-form">
                     @csrf
                     @method('PATCH')
                     <button type="submit" class="a-om-button a-om-button--primary">Mark as paid</button>
-                    <p class="a-om-hint">{{ $isCod ? 'Record only cash actually received.' : 'Record the previously submitted demo payment.' }}</p>
+                    <p class="a-om-hint">{{ $isCod ? 'Record only cash actually received.' : 'Record the demo payment.' }}</p>
                 </form>
             @elseif($order->payment?->payment_status === 'Pending' && $isCod && $order->order_status !== 'Cancelled')
-                <p class="a-om-info">Deliver the order and collect the COD cash first. Then confirm payment here to mark it Paid.</p>
+                <p class="a-om-info">Collect COD payment after delivery.</p>
             @else
-                <p class="a-om-info">No payment action is available for this order.</p>
+
             @endif
         </section>
 

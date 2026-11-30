@@ -3,9 +3,8 @@
 @section('content')
 <div class="a-page-head ap-heading cp-admin-heading">
     <div>
-        <p class="a-eyebrow">MENU & STOCK / PRODUCTS</p>
         <h1>Product management</h1>
-        <p>Keep your customer menu accurate. Food and beverages are separate products; extras are optional food add-ons.</p>
+
     </div>
     <div class="ap-actions">
         <a class="ap-primary" href="{{ route('admin.products.create') }}">+ Add product</a>
@@ -40,11 +39,11 @@
         <button type="submit" class="ap-primary">Search / Filter</button><a class="ap-clear" href="{{ route('admin.products.index') }}">Reset</a>
     </form>
     <div class="cp-list-toolbar">
-        <h2>Menu items <span>{{ $products->total() }} found</span></h2><span>Use Edit to change details; Hide removes a product from new orders.</span>
+        <h2>Menu items <span>{{ $products->total() }} found</span></h2>
     </div>
     @if($products->isEmpty())
     <div class="a-empty"><strong>No matching products</strong>
-        <p>Change your filters or create your first product.</p><a href="{{ route('admin.products.create') }}" class="ap-primary">Add product</a>
+        <p>Try another filter or add a product.</p><a href="{{ route('admin.products.create') }}" class="ap-primary">Add product</a>
     </div>
     @else
     <div class="a-table-wrap">

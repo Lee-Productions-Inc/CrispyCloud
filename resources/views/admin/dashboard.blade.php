@@ -3,8 +3,7 @@
 @section('content')
     <div class="a-page-head">
         <div>
-            <p class="a-eyebrow">BUSINESS OVERVIEW</p>
-            <h1>Welcome, {{ explode(' ', trim(Auth::guard('admin')->user()?->full_name ?? 'Admin'))[0] }}!</h1>
+            <h1>Dashboard</h1>
         </div>
         <span class="a-date-label">{{ now()->format('M d, Y') }}</span>
     </div>
@@ -13,12 +12,12 @@
         <article class="a-stat">
             <div class="a-stat-top"><span>Paid revenue</span></div>
             <strong>₱{{ number_format($monthlyPaidSales, 2) }}</strong>
-            <small>{{ $monthLabel }} · verified payments</small>
+            <small>{{ $monthLabel }} · recorded payments</small>
         </article>
         <article class="a-stat">
-            <div class="a-stat-top"><span>Estimated profit</span><details class="cc-finance-info"><summary aria-label="Explain estimated profit">i</summary><div>Paid revenue less manually entered business spending for this month. This is a cash-based estimate: unused stock and untracked costs mean it is not accounting net profit.</div></details></div>
+            <div class="a-stat-top"><span>Estimated profit</span><details class="cc-finance-info"><summary aria-label="Explain estimated profit">i</summary><div>Monthly paid revenue minus recorded spending; not accounting net profit.</div></details></div>
             <strong>{{ $estimatedProfit < 0 ? '−' : '' }}₱{{ number_format(abs($estimatedProfit), 2) }}</strong>
-            <small>After ₱{{ number_format($recordedExpenses, 2) }} recorded spending*</small>
+            <small>After ₱{{ number_format($recordedExpenses, 2) }} recorded spending</small>
         </article>
         <article class="a-stat">
             <div class="a-stat-top"><span>Product sales</span></div>
@@ -37,13 +36,12 @@
         <span><strong>{{ number_format($totalCustomers) }}</strong> customers</span>
         <span><strong>₱{{ number_format($paidSales, 2) }}</strong> all-time paid</span>
     </div>
-    <p class="a-finance-caption">* Estimate deducts only spending you recorded. Untracked costs and unused supplies mean this is not accounting net profit.</p>
 
     <section class="a-dashboard-panels" aria-label="Performance overview">
         <article class="a-panel a-chart-panel">
             <div class="a-panel-header">
-                <div><h2>Sales</h2><p>Last 7 days · excluding cancelled orders</p></div>
-                <span class="a-small-tag">7-day view</span>
+                <div><h2>Order value</h2><p>Last 7 days · excluding cancelled orders</p></div>
+
             </div>
             <div class="a-chart-wrap">
                 <svg viewBox="0 0 640 245" class="a-chart" role="img" aria-label="Seven-day chart of placed order value, with labelled days below">
@@ -74,16 +72,16 @@
             @forelse ($topProducts as $product)
                 <div class="a-product-row"><span class="a-product-rank">{{ $loop->iteration }}</span><div><strong>{{ $product->product_name }}</strong><small>{{ number_format($product->units_sold) }} units delivered</small></div></div>
             @empty
-                <div class="a-empty"><span aria-hidden="true">▧</span><strong>No delivered sales yet</strong><p>Popular products will appear when orders are marked Delivered.</p></div>
+                <div class="a-empty"><span aria-hidden="true">▧</span><strong>No delivered sales yet</strong></div>
             @endforelse
         </article>
     </section>
 
     <section class="a-lower-grid" aria-label="Current operations">
         <article class="a-panel a-recent-panel">
-            <div class="a-panel-header"><div><h2>Recent online orders</h2><p>{{ $activeOrders }} delivery orders active</p></div></div>
+            <div class="a-panel-header"><div><h2>Recent online orders</h2></div></div>
             @if($recentOrders->isEmpty())
-                <div class="a-empty"><span aria-hidden="true">▤</span><strong>No orders yet</strong><p>New customer orders will appear here automatically.</p></div>
+                <div class="a-empty"><span aria-hidden="true">▤</span><strong>No orders yet</strong></div>
             @else
                 <div class="a-table-wrap"><table class="a-table">
                     <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
@@ -108,7 +106,7 @@
             @forelse($lowStock as $ingredient)
                 <div class="a-stock-row"><span>{{ $ingredient->ingredient_name }}</span><strong>{{ number_format((float)$ingredient->current_stock, 2) }} {{ $ingredient->unit_of_measure }}</strong></div>
             @empty
-                <div class="a-empty"><span aria-hidden="true">✓</span><strong>No low-stock records</strong><p>Once ingredients are added, stock alerts will appear automatically.</p></div>
+                <div class="a-empty"><span aria-hidden="true">✓</span><strong>No low-stock records</strong></div>
             @endforelse
         </article>
     </section>

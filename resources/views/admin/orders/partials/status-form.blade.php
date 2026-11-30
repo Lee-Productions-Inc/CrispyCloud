@@ -39,7 +39,7 @@
             <button class="a-om-button a-om-button--primary" type="submit">Update</button>
         </div>
         @if($context === 'show')
-            <p class="a-om-hint">Choose the next status. <strong>Delivered automatically deducts inventory</strong> using configured product recipes only (extras and removals are not deducted). Missing recipes or insufficient stock prevent delivery. Delivered and Cancelled are final; payments are recorded separately.</p>
+            <p class="a-om-hint">Delivered deducts configured product stock only. Missing recipes or insufficient stock block delivery. Delivered and Cancelled are final.</p>
         @endif
     </form>
 @else

@@ -5,9 +5,8 @@
 @section('content')
 <div class="a-page-head pos-head">
     <div>
-        <p class="a-eyebrow">COUNTER SALES</p>
         <h1>Walk-in History</h1>
-        <p>Review past walk-in transactions and open their receipts.</p>
+
     </div>
     <div class="pos-head-buttons">
         <a class="pos-btn pos-btn-primary" href="{{ route('admin.pos.index') }}">+ New walk-in sale</a>
@@ -18,7 +17,7 @@
     <div class="pos-titleline">
         <div>
             <h2>Receipts</h2>
-            <p class="pos-help">Filter by fulfillment status.</p>
+
         </div>
         <div class="pos-head-buttons">
             <a class="pos-btn {{ $status === 'all' ? 'pos-btn-primary' : 'pos-btn-muted' }}" href="{{ route('admin.pos.history', ['status' => 'all']) }}">All</a>

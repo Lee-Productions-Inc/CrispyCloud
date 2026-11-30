@@ -3,9 +3,8 @@
 @section('content')
     <div class="a-page-head ap-heading cp-admin-heading">
         <div>
-            <p class="a-eyebrow">MENU & STOCK / CATALOG</p>
             <h1>Categories & food extras</h1>
-            <p>Two different jobs: categories organize products; extras are optional items added to a food order.</p>
+
         </div>
         <a href="{{ route('admin.products.index') }}" class="a-btn-secondary">← Back to products</a>
     </div>
@@ -22,9 +21,8 @@
     <section class="a-panel cp-catalog-panel" id="categories">
         <div class="cp-catalog-head">
             <div>
-                <p class="a-eyebrow">01 / MENU GROUPS</p>
                 <h2>Product categories</h2>
-                <p>Each product belongs to one category. Create a Drinks category to sell beverages separately.</p>
+                <p>List drinks as products, not extras.</p>
             </div><span class="cp-count">{{ $categories->count() }} total</span>
         </div>
         <form class="cp-create-form" action="{{ route('admin.catalog.categories.store') }}" method="POST">@csrf
@@ -60,7 +58,7 @@
                     </details>
                 </div>
             @empty <div class="a-empty"><strong>No categories yet</strong>
-                    <p>Add Chicken Meals or Drinks to organize your menu.</p>
+
                 </div>
             @endforelse
         </div>
@@ -69,9 +67,8 @@
     <section class="a-panel cp-catalog-panel" id="extras">
         <div class="cp-catalog-head">
             <div>
-                <p class="a-eyebrow">02 / MEAL OPTIONS</p>
                 <h2>Food extras</h2>
-            </div><a class="a-btn-secondary" href="{{ route('admin.products.create') }}">Sell a drink? Add product ↗</a>
+            </div><a class="a-btn-secondary" href="{{ route('admin.products.create') }}">Add product ↗</a>
         </div>
         <form class="cp-create-form" action="{{ route('admin.catalog.addons.store') }}" method="POST">@csrf
             <div class="ap-field"><label for="extra-new-name">Extra name</label><input id="extra-new-name" name="name"
@@ -115,15 +112,14 @@
                                     type="number" step="0.01" min="0" max="999999.99"
                                     value="{{ $addon->price }}" required></div>
                             @if ($addon->customizations_count)
-                                <small>This name is used in saved orders and cannot be renamed; prices can change for new
-                                    orders.</small>
+                                <small>Used in saved orders. Only the price can change.</small>
                             @endif
                             <button class="ap-primary" type="submit">Save changes</button>
                         </form>
                     </div>
                 </div>
             @empty <div class="a-empty"><strong>No food extras yet</strong>
-                    <p>Add optional rice, gravy, or cheese for your food products.</p>
+
                 </div>
             @endforelse
         </div>

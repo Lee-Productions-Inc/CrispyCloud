@@ -31,13 +31,15 @@ class CartController extends Controller
         if (!is_array($selectedLineIds)) {
             $selectedLineIds = array_keys($items);
         }
-        $selectedLineIds = array_values(array_intersect($selectedLineIds, array_keys($items)));
         $selectedLineIds = old('selected_lines', $selectedLineIds);
         if (!is_array($selectedLineIds)) {
             $selectedLineIds = [];
         }
 
-        return view('customer.cart.index', compact('items', 'subtotalCents', 'selectedLineIds'));
+        $cartGroups = self::groupLines($items);
+        $selectedLineIds = self::expandSelection($items, $selectedLineIds);
+
+        return view('customer.cart.index', compact('items', 'subtotalCents', 'selectedLineIds', 'cartGroups'));
     }
 
     public function store(Request $request, int $product): RedirectResponse
@@ -157,11 +159,11 @@ class CartController extends Controller
             'item_notes' => trim($validated['item_notes'] ?? ''),
         ];
 
-        // The optional beverage is another real product line: independent price, recipe and receipt.
-        // Using one session write keeps food + beverage together if the request is valid.
+        // Keep the beverage as a real product line, linked to this specific meal in the session.
         if ($selectedDrink) {
             $drinkPriceCents = self::toCents($selectedDrink->base_price);
             $cart[(string) Str::uuid()] = [
+                'meal_line_id' => $lineId,
                 'product_id' => (int) $selectedDrink->product_id,
                 'name' => $selectedDrink->name,
                 'quantity' => (int) $validated['quantity'],
@@ -179,7 +181,7 @@ class CartController extends Controller
         $request->session()->forget(self::SELECTION_KEY);
 
         return redirect()->route('customer.cart.index')->with('success',
-            $selectedDrink ? 'Meal and beverage added as separate items.' : 'Product added to your basket.');
+            $selectedDrink ? 'Meal and beverage added to your basket.' : 'Product added to your basket.');
     }
 
 
@@ -202,6 +204,13 @@ class CartController extends Controller
             ]);
         }
 
+        // One selected meal includes all of its linked product lines.
+        $selected = self::expandSelection($cart, $selected);
+        if (count($selected) > 50) {
+            throw ValidationException::withMessages([
+                'selected_lines' => 'Select up to 50 product lines per checkout.',
+            ]);
+        }
         $request->session()->put(self::SELECTION_KEY, $selected);
 
         return redirect()->route('customer.checkout.start');
@@ -216,7 +225,9 @@ class CartController extends Controller
         $cart = $request->session()->get(self::SESSION_KEY, []);
         abort_unless(array_key_exists($line, $cart), 404);
 
-        $cart[$line]['quantity'] = (int) $validated['quantity'];
+        foreach (self::expandSelection($cart, [$line]) as $lineId) {
+            $cart[$lineId]['quantity'] = (int) $validated['quantity'];
+        }
         $request->session()->put(self::SESSION_KEY, $cart);
 
         return redirect()->route('customer.cart.index')->with('success', 'Quantity updated.');
@@ -227,7 +238,9 @@ class CartController extends Controller
         $cart = $request->session()->get(self::SESSION_KEY, []);
         abort_unless(array_key_exists($line, $cart), 404);
 
-        unset($cart[$line]);
+        foreach (self::expandSelection($cart, [$line]) as $lineId) {
+            unset($cart[$lineId]);
+        }
         $request->session()->put(self::SESSION_KEY, $cart);
         $selected = $request->session()->get(self::SELECTION_KEY);
         if (is_array($selected)) {
@@ -236,6 +249,34 @@ class CartController extends Controller
         }
 
         return redirect()->route('customer.cart.index')->with('success', 'Item removed.');
+    }
+
+    /** Group only explicitly linked lines; never guess from product names or quantities. */
+    private static function groupLines(array $cart): array
+    {
+        $groups = [];
+        foreach ($cart as $lineId => $item) {
+            $parent = $item['meal_line_id'] ?? null;
+            $root = is_string($parent) && $parent !== $lineId && isset($cart[$parent])
+                && empty($cart[$parent]['meal_line_id']) ? $parent : $lineId;
+            $groups[$root][] = $lineId;
+        }
+
+        return $groups;
+    }
+
+    /** Translate a card selection into the real product line IDs used by checkout. */
+    private static function expandSelection(array $cart, array $selected): array
+    {
+        $selected = array_filter($selected, 'is_string');
+        $expanded = [];
+        foreach (self::groupLines($cart) as $group) {
+            if (array_intersect($group, $selected)) {
+                array_push($expanded, ...$group);
+            }
+        }
+
+        return $expanded;
     }
 
     private static function toCents(string|int|float $value): int

@@ -67,13 +67,24 @@
                     </div>
                 </div>
 
-                @foreach($items as $lineId => $item)
+                @foreach($cartGroups as $lineId => $groupIds)
                     @php
+                        $item = $items[$lineId];
+                        $groupItems = array_intersect_key($items, array_fill_keys($groupIds, true));
+                        $linkedDrinks = array_diff_key($groupItems, [$lineId => true]);
+                        $groupQuantity = collect($groupItems)->sum(fn ($line) => (int) $line['quantity']);
                         $imagePath = 'images/products/' . \Illuminate\Support\Str::slug($item['name']) . '.png';
                         $hasImage = is_file(public_path($imagePath));
-                        $lineTotalCents = (int) $item['unit_price_cents'] * (int) $item['quantity'];
+                        $lineTotalCents = collect($groupItems)->sum(fn ($line) => (int) $line['unit_price_cents'] * (int) $line['quantity']);
                     @endphp
-                    <article class="ccc-cart-row" aria-labelledby="cart-product-{{ $loop->iteration }}">
+                    <article class="ccc-cart-row grid-cols-[28px_98px_minmax(0,1fr)_auto]! gap-x-3! max-[971px]:grid-cols-[28px_80px_minmax(0,1fr)]! max-[541px]:grid-cols-[24px_67px_minmax(0,1fr)]! max-[541px]:gap-x-2!" aria-labelledby="cart-product-{{ $loop->iteration }}">
+                        <label class="flex min-h-11 cursor-pointer items-center justify-center self-start">
+                            <input type="checkbox" form="cart-checkout-selection" name="selected_lines[]" value="{{ $lineId }}"
+                                data-cart-select data-qty="{{ $groupQuantity }}" data-cents="{{ $lineTotalCents }}"
+                                class="!h-4 !w-4 !min-w-4 cursor-pointer accent-[#c8102e]"
+                                @checked(in_array($lineId, $selectedLineIds, true))>
+                            <span class="sr-only">Include {{ $item['name'] }}{{ $linkedDrinks ? ' and its drink' : '' }} in checkout</span>
+                        </label>
                         <div class="ccc-item-photo">
                             @if($hasImage)
                                 <img src="{{ asset($imagePath) }}" alt="{{ $item['name'] }}" loading="lazy">
@@ -83,17 +94,10 @@
                         </div>
 
                         <div class="ccc-item-details">
-                            <label class="mb-2 inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs font-bold text-[#596473]">
-                                <input type="checkbox" form="cart-checkout-selection" name="selected_lines[]" value="{{ $lineId }}"
-                                    data-cart-select data-qty="{{ (int) $item['quantity'] }}" data-cents="{{ $lineTotalCents }}"
-                                    class="!h-4 !w-4 !min-w-4 cursor-pointer accent-[#c8102e]"
-                                    @checked(in_array($lineId, $selectedLineIds, true))>
-                                <span>Include in checkout</span>
-                            </label>
                             <h3 id="cart-product-{{ $loop->iteration }}">{{ $item['name'] }}</h3>
                             <p class="ccc-unit-price">{{ $price((int) $item['unit_price_cents']) }} per item</p>
 
-                            @if(!empty($item['sauce_choice']) || !empty($item['add_ons']) || !empty($item['removals']) || !empty($item['item_notes']))
+                            @if($linkedDrinks || !empty($item['sauce_choice']) || !empty($item['add_ons']) || !empty($item['removals']) || !empty($item['item_notes']))
                             <dl class="ccc-customizations">
                                 @if(!empty($item['sauce_choice']))
                                     <div><dt>Sauce</dt><dd>{{ $item['sauce_choice'] }}</dd></div>
@@ -112,6 +116,13 @@
                                         @endforeach
                                     </dd></div>
                                 @endif
+                                @if($linkedDrinks)
+                                    <div><dt>Drink</dt><dd>
+                                        @foreach($linkedDrinks as $drink)
+                                            <span>{{ $drink['name'] }} (+{{ $price((int) $drink['unit_price_cents']) }} per meal){{ !$loop->last ? ', ' : '' }}</span>
+                                        @endforeach
+                                    </dd></div>
+                                @endif
                                 @if(!empty($item['item_notes']))
                                     <div><dt>Note</dt><dd>{{ $item['item_notes'] }}</dd></div>
                                 @endif
@@ -120,7 +131,7 @@
                             <a href="{{ route('customer.customize', $item['product_id']) }}" class="ccc-text-link">Customize another</a>
                         </div>
 
-                        <div class="ccc-item-actions">
+                        <div class="ccc-item-actions max-[971px]:col-start-3! max-[541px]:col-start-1!">
                             <strong class="ccc-line-total">{{ $price($lineTotalCents) }}</strong>
                             <form action="{{ route('customer.cart.update', $lineId) }}" method="POST" class="ccc-qty-form">
                                 @csrf
@@ -134,7 +145,7 @@
                             <form action="{{ route('customer.cart.destroy', $lineId) }}" method="POST">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="ccc-remove-button" aria-label="Remove {{ $item['name'] }} from cart">Remove item</button>
+                                <button type="submit" class="ccc-remove-button" aria-label="Remove {{ $item['name'] }}{{ $linkedDrinks ? ' and its drink' : '' }} from cart">{{ $linkedDrinks ? 'Remove meal' : 'Remove item' }}</button>
                             </form>
                         </div>
                     </article>

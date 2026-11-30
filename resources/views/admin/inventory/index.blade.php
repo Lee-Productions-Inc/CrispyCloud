@@ -3,30 +3,25 @@
 @section('content')
 <div class="a-page-head ai-heading">
     <div>
-        <p class="a-eyebrow">INVENTORY / STOCK</p>
         <h1>Ingredients & Stock</h1>
-        <p>Know what is on hand, record restocks, and see which ingredients need attention.</p>
+
     </div>
     <a class="ai-button ai-button-primary" href="{{ route('admin.inventory.create') }}">+ Add ingredient</a>
 </div>
 @include('admin.inventory.partials.nav')
 
-<div class="air-guide" aria-label="Simple inventory workflow">
-    <div><span class="air-guide-number">1</span><div><strong>Add ingredients</strong><small>Use their real stock units: kg, g, bottles, or pieces.</small></div></div>
-    <div><span class="air-guide-number">2</span><div><strong><a href="{{ route('admin.inventory.recipes.index') }}">Set recipes</a></strong><small>Map ingredients consumed by food and drinks.</small></div></div>
-    <div><span class="air-guide-number">3</span><div><strong><a href="{{ route('admin.inventory.fulfillments') }}">Verify deliveries</a></strong><small>Check logged deductions after orders are fulfilled.</small></div></div>
-</div>
+
 
 <div class="ai-overview" aria-label="Current inventory summary">
-    <div class="ai-stat"><span>Ingredients tracked</span><strong>{{ $totalIngredients }}</strong><small>Food supplies and beverage stock</small></div>
+    <div class="ai-stat"><span>Ingredients tracked</span><strong>{{ $totalIngredients }}</strong></div>
     <div class="ai-stat ai-stat-warning"><span>Low stock</span><strong>{{ $lowIngredients }}</strong><small>At or below the reorder level</small></div>
-    <div class="ai-stat ai-stat-danger"><span>Out of stock</span><strong>{{ $outIngredients }}</strong><small>Zero remaining</small></div>
+    <div class="ai-stat ai-stat-danger"><span>Out of stock</span><strong>{{ $outIngredients }}</strong></div>
 </div>
 
 <section class="a-panel ai-panel" aria-label="Ingredients">
     <div class="ai-section-head">
-        <div><h2>Stock balances</h2><p>Use <strong>Adjust stock</strong> to add supplies or record losses; editing details does not change stock.</p></div>
-        <div class="ai-action-row"><a class="ai-button ai-button-subtle" href="{{ route('admin.inventory.logs') }}">View stock history</a></div>
+        <div><h2>Stock balances</h2><p>Use Adjust stock to record quantity changes.</p></div>
+
     </div>
     <form method="GET" action="{{ route('admin.inventory.index') }}" class="ai-filter" role="search">
         <label class="ai-field" for="ai-search"><span>Search ingredient</span><input id="ai-search" name="q" type="search" maxlength="80" value="{{ $search }}" placeholder="Rice, chicken, Coke bottle…"></label>

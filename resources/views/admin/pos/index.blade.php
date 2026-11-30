@@ -3,9 +3,8 @@
 @section('content')
 <div class="a-page-head pos-head">
     <div>
-        <p class="a-eyebrow">IN-STORE ORDERS</p>
         <h1>Walk-in POS</h1>
-        <p>Choose items, review the total, and create a receipt.</p>
+
     </div>
     <a class="pos-btn pos-btn-muted" href="{{ route('admin.pos.history') }}">Walk-in history</a>
 </div>
@@ -76,9 +75,9 @@
             @csrf
             <input type="hidden" name="pos_token" value="{{ old('pos_token', $token) }}">
             <input type="hidden" name="items_json" id="pos-items-json" value="{{ old('items_json', '[]') }}">
-            <div id="pos-cart-lines" class="pos-cart-lines" aria-live="polite"><p class="pos-empty">No items yet. Choose a product to begin.</p></div>
+            <div id="pos-cart-lines" class="pos-cart-lines" aria-live="polite"><p class="pos-empty">No items selected.</p></div>
             <div class="pos-total"><span>Amount to collect</span><strong id="pos-grand-total">₱0.00</strong></div>
-            <fieldset class="pos-method"><legend>How was the customer paying?</legend>
+            <fieldset class="pos-method"><legend>Payment method</legend>
                 <label class="pos-radio"><input type="radio" name="payment_method" value="Cash" @checked(old('payment_method', 'Cash') === 'Cash')><span><strong>Cash</strong><small>Enter cash received</small></span></label>
                 <label class="pos-radio"><input type="radio" name="payment_method" value="GCash" @checked(old('payment_method') === 'GCash')><span><strong>GCash</strong><small>Verify the transfer</small></span></label>
             </fieldset>
@@ -90,12 +89,12 @@
             <div class="pos-field" id="pos-gcash-block" hidden>
                 <label for="pos-gcash-ref">Verified GCash reference</label>
                 <input type="text" id="pos-gcash-ref" name="gcash_reference" inputmode="numeric" pattern="[0-9]{9,12}" minlength="9" maxlength="12" autocomplete="off" value="{{ old('gcash_reference') }}" placeholder="9–12 digit transaction reference">
-                <p class="pos-help">Verify the transfer in your GCash merchant account before saving.</p>
+                <p class="pos-help">Confirm the transfer before saving.</p>
             </div>
             <div class="pos-client-error" id="pos-client-error" role="alert" hidden></div>
-            <button type="submit" id="pos-record" class="pos-btn pos-btn-primary pos-record">Save paid sale &amp; create receipt</button>
+            <button type="submit" id="pos-record" class="pos-btn pos-btn-primary pos-record">Save sale &amp; receipt</button>
         </form>
-        <p class="pos-help pos-after-note">Mark the order <strong>Served</strong> on its receipt after handing it to the customer.</p>
+        <p class="pos-help pos-after-note">Mark as Served after handover.</p>
     </section>
 </div>
 
@@ -105,7 +104,7 @@
         <div class="pos-recent-content">
         <a class="pos-all-history" href="{{ route('admin.pos.history') }}">View full history →</a>
     @if($recent->isEmpty())
-        <p class="pos-help">Walk-in transactions will appear here after your first sale.</p>
+        <p class="pos-help">No walk-in sales yet.</p>
     @else
         <div class="a-table-wrap"><table class="a-table">
             <thead><tr><th scope="col">Receipt</th><th scope="col">Time</th><th scope="col">Items</th><th scope="col">Total</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>

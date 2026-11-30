@@ -3,7 +3,6 @@
 @section('content')
     <div class="a-page-head ar-page-head">
         <div>
-            <p class="a-eyebrow">FINANCIAL OVERVIEW</p>
             <h1>Sales &amp; Reports</h1>
         </div>
         <div class="ar-head-actions">
@@ -58,7 +57,7 @@
         <div class="ar-section-heading ar-spending-heading">
             <div>
                 <h2 id="ar-spending-title">Business spending</h2>
-                <p>Record purchases using their actual date, including past dates.</p>
+                <p>Use the actual purchase date.</p>
             </div>
             <span class="ar-spending-period-total">₱{{ number_format($recordedExpenses, 2) }} in selected period</span>
         </div>
@@ -105,7 +104,7 @@
                     @if (!$isOther) hidden @endif @disabled(!$isOther)>
             </label>
 
-            <button class="ar-button ar-button-primary" type="submit">Save Entry</button>
+            <button class="ar-button ar-button-primary" type="submit">Save spending</button>
         </form>
         @if ($errors->has('expense_date') || $errors->has('amount') || $errors->has('description'))
             <div class="ar-error" role="alert">
@@ -116,8 +115,7 @@
                 @endforeach
             </div>
         @endif
-        <p class="ar-spending-help">Spending affects only reports that include its purchase date. Earlier purchases are not
-            automatically spread across later days.</p>
+        <p class="ar-spending-help">Spending is counted on its purchase date, not spread across later days.</p>
         <details class="ar-spending-history" @if ($expenseHistory->isNotEmpty() || $errors->any()) open @endif>
             <summary>Spending history <span>{{ number_format($expenseHistory->total()) }} recorded · all dates</span>
             </summary>
@@ -181,13 +179,12 @@
     <section class="ar-stats ar-stats-finance" aria-label="Financial summary">
         <article class="ar-stat">
             <div class="ar-stat-label">Paid revenue</div><strong>₱{{ number_format($paidSales, 2) }}</strong>
-            <p>Verified payments, including delivery fees</p>
+            <p>Recorded payments, including delivery fees</p>
         </article>
         <article class="ar-stat">
             <div class="ar-stat-label">Estimated profit <details class="cc-finance-info">
                     <summary aria-label="Explain estimated profit">i</summary>
-                    <div>Paid revenue minus spending whose purchase dates fall in the selected period. A purchase on one
-                        date can make a short period negative. This is not accounting net profit.</div>
+                    <div>Paid revenue minus spending in the selected period; not accounting net profit.</div>
                 </details>
             </div><strong>{{ $estimatedProfit < 0 ? '−' : '' }}₱{{ number_format(abs($estimatedProfit), 2) }}</strong>
             <p>After ₱{{ number_format($recordedExpenses, 2) }} spending recorded*</p>
@@ -198,7 +195,7 @@
         </article>
         <article class="ar-stat">
             <div class="ar-stat-label">Recorded spending</div><strong>₱{{ number_format($recordedExpenses, 2) }}</strong>
-            <p>Manually entered business purchases and costs</p>
+            <p>Recorded purchases and costs</p>
         </article>
     </section>
     <div class="ar-activity-line" aria-label="Order statistics">
@@ -207,8 +204,7 @@
         <span><strong>{{ number_format($pendingPayments) }}</strong> pending payments</span>
         <span><strong>₱{{ number_format($averageOrder, 2) }}</strong> average order value</span>
     </div>
-    <p class="ar-finance-note">* Estimated result for this date range only. It uses paid revenue minus spending recorded on
-        dates within that range; it is not accounting net profit.</p>
+    <p class="ar-finance-note">* Paid revenue minus recorded spending in the selected period; not accounting net profit.</p>
 
     <div class="ar-grid ar-main-grid">
         <section class="a-panel ar-panel" aria-labelledby="ar-chart-title">
@@ -217,11 +213,10 @@
                     <h2 id="ar-chart-title">Received sales trend</h2>
                     <p>Last {{ $chartDays }} day{{ $chartDays === 1 ? '' : 's' }} of selected period • by payment date
                     </p>
-                </div><span class="ar-pill">Verified only</span>
+                </div>
             </div>
             @if (!$chartHasSales)
-                <p class="ar-chart-empty">No paid sales recorded in the last {{ $chartDays }} days shown. Check an
-                    earlier date range if needed.</p>
+                <p class="ar-chart-empty">No paid sales in the displayed days.</p>
             @else
                 <div class="ar-chart" role="img"
                     aria-label="Daily received sales for the displayed days. Full figures are in the accessible table below.">
@@ -255,14 +250,13 @@
                     </table>
                 </div>
             </details>
-            <p class="ar-panel-note">All summary cards use the selected period. The chart displays its final
-                {{ $chartDays }} days for readability.</p>
+
         </section>
         <section class="a-panel ar-panel" aria-labelledby="ar-top-title">
             <div class="ar-section-heading">
                 <div>
                     <h2 id="ar-top-title">Top-selling products</h2>
-                    <p>Units associated with Paid orders</p>
+                    <p>Units from paid orders</p>
                 </div>
             </div>
             @forelse($topProducts as $item)
@@ -280,7 +274,7 @@
             @empty
                 <div class="a-empty"><span aria-hidden="true">▧</span><strong>No paid product sales in this
                         period</strong>
-                    <p>Choose another range or check payment verification.</p>
+
                 </div>
             @endforelse
         </section>
@@ -305,7 +299,7 @@
             <div class="ar-section-heading">
                 <div>
                     <h2 id="ar-method-title">Payment methods</h2>
-                    <p>Paid in-store and verified online payments</p>
+                    <p>Recorded online and walk-in payments</p>
                 </div>
             </div>
             @forelse($methods as $method)
@@ -313,12 +307,11 @@
                         <small>({{ number_format((int) $method->transactions) }}
                             paid)</small></span><strong>₱{{ number_format((float) $method->amount, 2) }}</strong></div>
             @empty
-                <div class="a-empty"><span aria-hidden="true">₱</span><strong>No verified payments in this period</strong>
-                    <p>Choose another range or check payment verification.</p>
+                <div class="a-empty"><span aria-hidden="true">₱</span><strong>No paid transactions in this period</strong>
+
                 </div>
             @endforelse
-            <p class="ar-panel-note">GCash payments are recorded only after manual verification. This site does not process
-                payments directly.</p>
+            <p class="ar-panel-note">Online GCash payments are simulated; no actual funds are processed.</p>
         </section>
     </div>
 
@@ -326,18 +319,16 @@
         <div class="ar-section-heading">
             <div>
                 <h2 id="ar-recent-title">Recent paid transactions</h2>
-                <p>Latest 8 in selected period · all paid records are available in the CSV export.</p>
+                <p>Latest 8 · full history in CSV</p>
             </div>
         </div>
         <div class="ar-channel-stats" aria-label="Sales by channel">
-            <article><span>Online sales</span><strong>₱{{ number_format($onlinePaidSales, 2) }}</strong><small>Verified
-                    delivery orders</small></article>
-            <article><span>Walk-in sales</span><strong>₱{{ number_format($walkinPaidSales, 2) }}</strong><small>Recorded
-                    POS transactions</small></article>
+            <article><span>Online sales</span><strong>₱{{ number_format($onlinePaidSales, 2) }}</strong><small>Paid delivery orders</small></article>
+            <article><span>Walk-in sales</span><strong>₱{{ number_format($walkinPaidSales, 2) }}</strong><small>Paid POS transactions</small></article>
         </div>
         @if ($recentPaid->isEmpty())
             <div class="a-empty"><strong>No paid transactions in this period</strong>
-                <p>Transactions appear after their payments have been recorded as Paid.</p>
+
             </div>
         @else
             <div class="a-table-wrap">
@@ -371,7 +362,6 @@
             </div>
         @endif
     </section>
-    <p class="ar-footnote">Sales follow payment dates. Spending follows purchase dates. Missing expenses, unused supplies
-        and refunds are not automatically accounted for.</p>
+    <p class="ar-footnote">Sales use payment dates; spending uses purchase dates. Unrecorded costs, unused supplies and refunds are not accounted for.</p>
     <script src="{{ asset('js/admin-reports.js') }}" defer></script>
 @endsection
