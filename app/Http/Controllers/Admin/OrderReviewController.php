@@ -11,7 +11,7 @@ class OrderReviewController extends Controller
 {
     public function index(Request $request): View
     {
-        $allowed = ['all', 'Preparing', 'Delivered', 'Cancelled'];
+        $allowed = ['all', 'Preparing', 'Delivered', 'Cancelled', 'cancellation'];
         $filter = $request->query('status', 'all');
         if (!is_string($filter) || !in_array($filter, $allowed, true)) {
             $filter = 'all';
@@ -28,7 +28,8 @@ class OrderReviewController extends Controller
         $orders = Order::query()
             ->where('order_type', 'Delivery')
             ->with(['customer', 'payment', 'items'])
-            ->when($filter !== 'all', fn ($query) => $query->where('order_status', $filter))
+            ->when($filter === 'cancellation', fn ($query) => $query->where('order_status', 'Preparing')->where('cancellation_request_status', 'Pending'))
+            ->when(!in_array($filter, ['all', 'cancellation'], true), fn ($query) => $query->where('order_status', $filter))
             ->when($paymentFilter !== 'all', fn ($query) => $query->whereHas('payment',
                 fn ($p) => $p->where('payment_status', $paymentFilter)))
             ->when($search !== '', function ($query) use ($search) {
@@ -41,8 +42,7 @@ class OrderReviewController extends Controller
                         ->orWhere('email', 'like', '%' . $search . '%'));
                 });
             })
-            ->orderByDesc('order_date')
-            ->orderByDesc('order_id')
+            ->prioritizePreparing()
             ->paginate(12)
             ->withQueryString();
 

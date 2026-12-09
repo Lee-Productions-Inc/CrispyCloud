@@ -1,25 +1,6 @@
-/* CrispyCloud — business spending and report presentation. */
+/* CrispyCloud — report presentation. */
 (() => {
     "use strict";
-
-    function initSpendingDescription() {
-        const type = document.getElementById("spending-type");
-        const other = document.getElementById("spending-other");
-        if (!type || !other) return;
-
-        const sync = () => {
-            const custom = type.value === "Other";
-            other.hidden = !custom;
-            other.disabled = !custom;
-            other.required = custom;
-            // Exactly one active field submits to the existing description column.
-            type.name = custom ? "" : "description";
-            other.name = custom ? "description" : "";
-        };
-
-        type.addEventListener("change", sync);
-        sync();
-    }
 
     function initReportBars() {
         const setPercent = (selector, property) => {
@@ -35,7 +16,6 @@
     }
 
     function init() {
-        initSpendingDescription();
         initReportBars();
     }
 

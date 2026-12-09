@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Support\CustomerItemCount;
 use App\Support\MenuSections;
 use App\Support\ChicksPopsSauces;
 use Illuminate\Http\RedirectResponse;
@@ -36,13 +37,25 @@ class CartController extends Controller
             $selectedLineIds = [];
         }
 
-        $cartGroups = self::groupLines($items);
+        $cartGroups = CustomerItemCount::groupLines($items);
         $selectedLineIds = self::expandSelection($items, $selectedLineIds);
 
         return view('customer.cart.index', compact('items', 'subtotalCents', 'selectedLineIds', 'cartGroups'));
     }
 
     public function store(Request $request, int $product): RedirectResponse
+    {
+        return $this->saveLine($request, $product);
+    }
+
+    public function replace(Request $request, string $line): RedirectResponse
+    {
+        $cart = $request->session()->get(self::SESSION_KEY, []);
+        abort_unless(isset($cart[$line]) && empty($cart[$line]['meal_line_id']), 404);
+        return $this->saveLine($request, (int) $cart[$line]['product_id'], $line);
+    }
+
+    private function saveLine(Request $request, int $product, ?string $editingLine = null): RedirectResponse
     {
         $validated = $request->validate([
             'quantity' => ['required', 'integer', 'between:1,20'],
@@ -144,8 +157,15 @@ class CartController extends Controller
             fn (array $addon): int => $addon['price_cents'] * $addon['quantity'],
             $selectedAddons
         ));
-        $lineId = (string) Str::uuid();
+        $lineId = $editingLine ?? (string) Str::uuid();
         $cart = $request->session()->get(self::SESSION_KEY, []);
+        $selected = $request->session()->get(self::SELECTION_KEY);
+        $oldGroup = $editingLine === null ? [] : self::expandSelection($cart, [$lineId]);
+        $wasSelected = !is_array($selected) || (bool) array_intersect($oldGroup, $selected);
+        // Only remove the old attached drink after all submitted choices pass validation.
+        foreach ($oldGroup as $oldId) {
+            if ($oldId !== $lineId) unset($cart[$oldId]);
+        }
 
         $cart[$lineId] = [
             'product_id' => (int) $item->product_id,
@@ -177,8 +197,17 @@ class CartController extends Controller
         }
 
         $request->session()->put(self::SESSION_KEY, $cart);
-        // A new cart line should be included in the next checkout by default.
-        $request->session()->forget(self::SELECTION_KEY);
+        // Keep an explicit selection when editing; include its new attached beverage if selected.
+        if ($editingLine !== null && is_array($selected)) {
+            $remaining = array_values(array_diff($selected, $oldGroup));
+            if ($wasSelected) $remaining[] = $lineId;
+            $request->session()->put(self::SELECTION_KEY, self::expandSelection($cart, $remaining));
+        } else {
+            $request->session()->forget(self::SELECTION_KEY);
+        }
+        if ($editingLine !== null) {
+            return redirect()->route('customer.cart.index')->with('success', 'Cart item updated.');
+        }
 
         return redirect()->route('customer.cart.index')->with('success',
             $selectedDrink ? 'Meal and beverage added to your basket.' : 'Product added to your basket.');
@@ -251,26 +280,12 @@ class CartController extends Controller
         return redirect()->route('customer.cart.index')->with('success', 'Item removed.');
     }
 
-    /** Group only explicitly linked lines; never guess from product names or quantities. */
-    private static function groupLines(array $cart): array
-    {
-        $groups = [];
-        foreach ($cart as $lineId => $item) {
-            $parent = $item['meal_line_id'] ?? null;
-            $root = is_string($parent) && $parent !== $lineId && isset($cart[$parent])
-                && empty($cart[$parent]['meal_line_id']) ? $parent : $lineId;
-            $groups[$root][] = $lineId;
-        }
-
-        return $groups;
-    }
-
     /** Translate a card selection into the real product line IDs used by checkout. */
-    private static function expandSelection(array $cart, array $selected): array
+    public static function expandSelection(array $cart, array $selected): array
     {
         $selected = array_filter($selected, 'is_string');
         $expanded = [];
-        foreach (self::groupLines($cart) as $group) {
+        foreach (CustomerItemCount::groupLines($cart) as $group) {
             if (array_intersect($group, $selected)) {
                 array_push($expanded, ...$group);
             }

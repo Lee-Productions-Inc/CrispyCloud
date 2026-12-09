@@ -3,7 +3,7 @@
 @section('content')
     <div class="a-page-head ap-heading cp-admin-heading">
         <div>
-            <h1>Categories & food extras</h1>
+            <h1>Categories & extras</h1>
 
         </div>
         <a href="{{ route('admin.products.index') }}" class="a-btn-secondary">← Back to products</a>
@@ -22,7 +22,7 @@
         <div class="cp-catalog-head">
             <div>
                 <h2>Product categories</h2>
-                <p>List drinks as products, not extras.</p>
+                
             </div><span class="cp-count">{{ $categories->count() }} total</span>
         </div>
         <form class="cp-create-form" action="{{ route('admin.catalog.categories.store') }}" method="POST">@csrf
@@ -112,7 +112,7 @@
                                     type="number" step="0.01" min="0" max="999999.99"
                                     value="{{ $addon->price }}" required></div>
                             @if ($addon->customizations_count)
-                                <small>Used in saved orders. Only the price can change.</small>
+                                <small>Name used in order history; price editable.</small>
                             @endif
                             <button class="ap-primary" type="submit">Save changes</button>
                         </form>

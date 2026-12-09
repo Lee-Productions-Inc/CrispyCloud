@@ -32,17 +32,14 @@
             <section class="cco-confirm-hero" role="status" aria-labelledby="cco-confirm-title">
                 <span class="cco-confirm-icon" aria-hidden="true">✓</span>
                 <div>
-                    <span class="cco-eyebrow">ORDER RECEIVED</span>
-                    <h1 id="cco-confirm-title">Order placed successfully<span class="cco-heading-dot">.</span></h1>
-                    <p>Your order was saved. You can track its status under My Orders.</p>
+                    <h1 id="cco-confirm-title">Order placed<span class="cco-heading-dot">.</span></h1>
+                    <p>Track your order in My Orders.</p>
                 </div>
             </section>
         @else
             <header class="cco-page-intro cco-page-intro--detail">
                 <div>
-                    <span class="cco-eyebrow">YOUR RECEIPT</span>
                     <h1>Order details<span class="cco-heading-dot">.</span></h1>
-                    <p>A summary of your order, delivery and payment details.</p>
                 </div>
             </header>
         @endif
@@ -63,7 +60,7 @@
 
         <div class="cco-detail-grid">
             <section class="cco-surface cco-detail-primary" aria-labelledby="cco-receipt-items-heading">
-                <div class="cco-surface-header"><h2 id="cco-receipt-items-heading">Items ordered</h2><span class="cco-result-count">{{ $order->items->sum('quantity') }} items</span></div>
+                <div class="cco-surface-header"><h2 id="cco-receipt-items-heading">Items ordered</h2><span class="cco-result-count">{{ \App\Support\CustomerItemCount::orderLabel($order->items) }}</span></div>
                 <div class="cco-line-items cco-line-items--full">
                     @forelse($order->items as $item)
                         <div class="cco-line-item">
@@ -106,10 +103,14 @@
                     <div class="cco-surface-header"><h2 id="cco-receipt-payment-heading">Payment details</h2></div>
                     <div class="cco-info-block"><span class="cco-field-label">PAYMENT METHOD</span><p>{{ $order->payment?->payment_method ?? 'Not recorded' }}</p></div>
                     <div class="cco-info-block"><span class="cco-field-label">PAYMENT STATUS</span><p>{{ $order->payment?->payment_status ?? 'Pending' }}</p></div>
+                    @if($order->order_status === 'Cancelled' && $order->payment?->payment_method === 'GCash' && $order->payment?->payment_status === 'Paid')
+                        <p class="cco-section-explainer">Original payment retained. No refund confirmed.</p>
+                    @endif
                 </section>
             </aside>
         </div>
 
+        @include('customer.orders.partials.cancellation-status', ['order' => $order])
         <div class="cco-bottom-actions">
             @if($order->order_status === 'Delivered' && $order->order_type === 'Delivery')
                 <form method="POST" action="{{ route('customer.orders.reorder', $order->order_id) }}">
@@ -119,7 +120,7 @@
             @endif
             <a class="cco-button cco-button--primary" href="{{ route('customer.orders.track', $order->order_id) }}">View order status <span aria-hidden="true">→</span></a>
             <a class="cco-button cco-button--outline" href="{{ route('customer.orders.index') }}">All my orders</a>
-            @include('customer.orders.partials.cancel-form', ['order' => $order])
+            @include('customer.orders.partials.cancel-form', ['order' => $order, 'hideCancellationStatus' => true])
             <a class="cco-text-action" href="{{ route('customer.menu') }}">Back to menu</a>
         </div>
     </div>

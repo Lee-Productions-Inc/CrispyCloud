@@ -67,35 +67,6 @@ test('COD cannot be marked paid before Delivered', function () {
     expect($order->fresh()->payment->payment_status)->toBe('Pending');
 });
 
-test('business spending reduces estimated profit and capital stays out of report', function () {
-    $order = Order::create([
-        'order_date' => now(), 'total_amount' => 250,
-        'order_type' => 'Delivery', 'order_status' => 'Preparing',
-    ]);
-    Payment::create([
-        'order_id' => $order->order_id,
-        'payment_method' => 'GCash',
-        'payment_status' => 'Paid',
-        'payment_date' => now(),
-    ]);
-    DB::table('business_capital_entries')->insert([
-        'capital_month' => now()->startOfMonth()->toDateString(),
-        'amount' => 1000,
-        'created_at' => now(), 'updated_at' => now(),
-    ]);
-    $this->post(route('admin.reports.expenses.store'), [
-        'expense_date' => now()->toDateString(),
-        'amount' => '40.00',
-        'description' => 'Paper bags',
-        'period' => '30',
-    ])->assertRedirect(route('admin.reports.index', ['period' => '30']));
-
-    $this->get(route('admin.reports.index', ['period' => '30']))
-        ->assertOk()->assertSee('₱250.00')->assertSee('₱210.00')
-        ->assertDontSee('Capital added')->assertDontSee('₱1,000.00');
-});
-
-
 test('finance navigation excludes capital and old capital page redirects to reports', function () {
     $this->get(route('admin.dashboard'))->assertOk()->assertDontSee('Business Capital')->assertDontSee('Capital added');
     $this->get('/admin/business-capital')->assertRedirect('/admin/sales-reports');
@@ -123,38 +94,9 @@ test('recipe mapping only exposes products, not addons or removals', function ()
 });
 
 
-test('month to date counts earlier purchases and recent spending history remains visible across filters', function () {
-    $this->travelTo(\Carbon\Carbon::parse('2026-11-21 10:00:00'));
-    $order = Order::create([
-        'order_date' => '2026-11-08 10:00:00', 'total_amount' => 250,
-        'order_type' => 'Delivery', 'order_status' => 'Delivered',
-    ]);
-    Payment::create([
-        'order_id' => $order->order_id,
-        'payment_method' => 'GCash', 'payment_status' => 'Paid',
-        'payment_date' => '2026-11-08 12:00:00',
-    ]);
-
-    $this->post(route('admin.reports.expenses.store'), [
-        'expense_date' => '2026-11-04', 'amount' => '40.00',
-        'description' => 'Packaging from early November', 'period' => 'month',
-    ])->assertRedirect(route('admin.reports.index', ['period' => 'month']));
-
-    $this->get(route('admin.reports.index', ['period' => 'month']))
-        ->assertOk()->assertSee('₱250.00')->assertSee('₱210.00')
-        ->assertSee('Packaging from early November')->assertSee('Included');
-
-    // Still visible in the all-dates history, but NOT counted as 7-day spending.
-    $this->get(route('admin.reports.index', ['period' => '7']))
-        ->assertOk()->assertSee('Packaging from early November')->assertSee('Outside period')
-        ->assertSee('₱0.00');
-});
-
-test('business spending rejects future dates', function () {
-    $this->travelTo(\Carbon\Carbon::parse('2026-11-21 10:00:00'));
-    $this->post(route('admin.reports.expenses.store'), [
-        'expense_date' => '2026-11-22', 'amount' => '100.00',
-        'description' => 'Future entry', 'period' => 'month',
-    ])->assertSessionHasErrors('expense_date');
-    expect(DB::table('business_expenses')->count())->toBe(0);
+test('retired spending routes are unavailable and historical records stay intact', function () {
+    expect(\Illuminate\Support\Facades\Route::has('admin.reports.expenses.store'))->toBeFalse();
+    expect(\Illuminate\Support\Facades\Route::has('admin.reports.expenses.void'))->toBeFalse();
+    expect(\Illuminate\Support\Facades\Schema::hasTable('business_expenses'))->toBeTrue();
+    $this->get(route('admin.reports.index'))->assertOk()->assertDontSee('Record spending');
 });

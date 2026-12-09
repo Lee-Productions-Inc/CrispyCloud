@@ -40,10 +40,9 @@
 
         <section class="ccm-hero" aria-labelledby="ccm-hero-heading">
             <div class="ccm-hero-body">
-                <div class="ccm-eyebrow"><span class="ccm-eyebrow-dot" aria-hidden="true"></span> YOUR CRAVINGS, YOUR WAY</div>
                 <h1 id="ccm-hero-heading">A little crunch.<br><span>A lot to love.</span></h1>
-                <p>Explore the Chick's Pops menu. Pick your favorite, choose your add-ons, and make every order yours.</p>
-                <a class="ccm-hero-button" href="#browse-menu">Explore our menu <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <p>Fresh meals, sides and drinks.</p>
+                <a class="ccm-hero-button" href="#browse-menu">Browse menu <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </div>
             <div class="ccm-hero-art" aria-hidden="true">
                 <div class="ccm-hero-blob ccm-hero-blob-one"></div>
@@ -53,7 +52,6 @@
                 @else
                     <div class="ccm-hero-art-fallback">
                         <svg viewBox="0 0 110 110" fill="none" aria-hidden="true"><circle cx="55" cy="55" r="43" stroke="currentColor" stroke-width="3"/><circle cx="55" cy="55" r="34" stroke="currentColor" stroke-width="2" stroke-dasharray="5 8"/><path d="M33 53c0-11 10-19 22-19s22 8 22 19-10 23-22 23-22-12-22-23Z" fill="currentColor" opacity=".20"/><path d="M43 45c8-8 18-8 24 0M41 61c6 7 21 8 29 0" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-                        <span>Made to be yours.</span>
                     </div>
                 @endif
             </div>
@@ -62,9 +60,7 @@
         <section id="browse-menu" class="ccm-explore" aria-labelledby="ccm-menu-title">
             <div class="ccm-intro-row">
                 <div class="ccm-intro-copy">
-                    <span class="ccm-section-eyebrow">THE MENU</span>
-                    <h2 id="ccm-menu-title">Find your favorite.</h2>
-                    <p>Select Food or Beverages, then browse by category or search.</p>
+                    <h2 id="ccm-menu-title">Menu</h2>
                 </div>
                 <form action="{{ route('customer.menu') }}#browse-menu" method="GET" role="search" class="flex items-center ccm-search-form">
                     <input type="hidden" name="section" value="{{ $section }}">
@@ -84,10 +80,10 @@
             <nav class="ccm-section-switch" aria-label="Browse menu section">
                 <a href="{{ route('customer.menu', ['section' => 'food']) }}#browse-menu"
        class="ccm-section-option {{ $section === 'food' ? 'is-active' : '' }}"
-       @if($section === 'food') aria-current="page" @endif>🍗 Food</a>
+       @if($section === 'food') aria-current="page" @endif>Food</a>
                 <a href="{{ route('customer.menu', ['section' => 'beverages']) }}#browse-menu"
        class="ccm-section-option {{ $section === 'beverages' ? 'is-active' : '' }}"
-       @if($section === 'beverages') aria-current="page" @endif>🥤 Beverages</a>
+       @if($section === 'beverages') aria-current="page" @endif>Beverages</a>
             </nav>
 
             <div class="ccm-filter-bar">
@@ -126,7 +122,7 @@
                             <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.5"/><path d="m16 16 5 5M9 9l4 4m0-4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
                         </div>
                         <h4>No matching products</h4>
-                        <p>Try another search or remove a filter to see more of the menu.</p>
+                        <p>Try a different search or filter.</p>
                         <a href="{{ route('customer.menu', ['section' => $section]) }}#browse-menu">Show all {{ $section === 'beverages' ? 'beverages' : 'food' }}</a>
                     </div>
                 @endforelse

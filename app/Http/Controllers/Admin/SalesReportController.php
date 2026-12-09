@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\ProductSalesRanking;
+use App\Services\PaidSales;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
@@ -43,24 +45,8 @@ class SalesReportController extends Controller
         $grossProductSales = (float) DB::table('order_items as oi')
             ->join('orders as o', 'oi.order_id', '=', 'o.order_id')
             ->where('o.order_status', '!=', 'Cancelled')
-            ->whereExists(function ($query) use ($from, $to) {
-                $query->selectRaw('1')->from('payments as p')
-                    ->whereColumn('p.order_id', 'o.order_id')
-                    ->where('p.payment_status', 'Paid')
-                    ->whereBetween('p.payment_date', [$from, $to]);
-            })->sum('oi.subtotal');
-        $recordedExpenses = (float) DB::table('business_expenses')
-            ->whereNull('voided_at')
-            ->whereBetween('expense_date', [$from->toDateString(), $to->toDateString()])
-            ->sum('amount');
-        $estimatedProfit = $paidSales - $recordedExpenses;
-        // History is intentionally independent of the report period: a past-dated
-        // purchase must still be visible after it has been recorded today.
-        $expenseHistory = DB::table('business_expenses')
-            ->whereNull('voided_at')
-            ->orderByDesc('created_at')->orderByDesc('id')
-            ->paginate(10, ['*'], 'expense_page')
-            ->withQueryString();
+            ->whereIn('o.order_id', app(PaidSales::class)->orderIds($from, $to))->sum('oi.subtotal');
+        $costing = app(\App\Services\IngredientSalesSummary::class)->summarize($from, $to);
         $paidOrders = $paid()->distinct()->count('o.order_id');
 
         $statusCounts = $orders()
@@ -79,24 +65,11 @@ class SalesReportController extends Controller
             ->orderByDesc('amount')
             ->get();
 
-        // Product totals exclude the delivery fee and use order_items.subtotal,
-        // which includes the selected add-ons in this project's checkout.
-        $topProducts = DB::table('order_items as oi')
-            ->join('orders as o', 'oi.order_id', '=', 'o.order_id')
-            ->join('payments as p', 'p.order_id', '=', 'o.order_id')
-            ->join('products as pr', 'oi.product_id', '=', 'pr.product_id')
-            ->where('p.payment_status', 'Paid')
-            ->where('o.order_status', '!=', 'Cancelled')
-            ->whereBetween('p.payment_date', [$from, $to])
-            ->select('pr.product_id', 'pr.name')
-            ->selectRaw('SUM(oi.quantity) as units_sold, SUM(oi.subtotal) as product_value')
-            ->groupBy('pr.product_id', 'pr.name')
-            ->orderByDesc('units_sold')
-            ->limit(6)
-            ->get();
+        $topProducts = app(ProductSalesRanking::class)->top(6, $from, $to);
         $highestUnits = max(1, (int) ($topProducts->max('units_sold') ?? 0));
 
-        $recentPaid = $paid()
+        $recentPaidByChannel = fn (string $channel) => $paid()
+            ->where('o.order_type', $channel)
             ->leftJoin('users as u', 'u.user_id', '=', 'o.customer_id')
             ->select(
                 'p.payment_id', 'p.payment_date', 'p.payment_method',
@@ -107,6 +80,9 @@ class SalesReportController extends Controller
             ->orderByDesc('p.payment_id')
             ->limit(8)
             ->get();
+
+        $recentOnlinePaid = $recentPaidByChannel('Delivery');
+        $recentWalkinPaid = $recentPaidByChannel('Walk-in');
 
         // Up to 14 daily bars; summary cards and CSV always cover the FULL range.
         $selectedDays = (int) $from->copy()->startOfDay()->diffInDays($to->copy()->startOfDay()) + 1;
@@ -138,8 +114,8 @@ class SalesReportController extends Controller
         return view('admin.reports.index', compact(
             'period', 'fromDate', 'toDate', 'exportParams',
             'totalOrders', 'cancelledOrders', 'orderValue', 'averageOrder',
-            'pendingPayments', 'paidSales', 'onlinePaidSales', 'walkinPaidSales', 'paidOrders', 'grossProductSales', 'recordedExpenses', 'estimatedProfit', 'expenseHistory', 'statuses',
-            'methods', 'topProducts', 'highestUnits', 'recentPaid',
+            'pendingPayments', 'paidSales', 'onlinePaidSales', 'walkinPaidSales', 'paidOrders', 'grossProductSales', 'costing', 'statuses',
+            'methods', 'topProducts', 'highestUnits', 'recentOnlinePaid', 'recentWalkinPaid',
             'daily', 'maxDaily', 'chartDays', 'chartHasSales'
         ));
     }
@@ -154,15 +130,18 @@ class SalesReportController extends Controller
             $output = fopen('php://output', 'w');
             // UTF-8 BOM helps Excel display the peso sign and international text.
             fwrite($output, "\xEF\xBB\xBF");
-            fputcsv($output, ['Payment Date', 'Order ID', 'Payment Method', 'Payment Status', 'Order Status', 'Amount (PHP)']);
+            fputcsv($output, ['Payment Date', 'Order ID', 'Payment Method', 'Payment Status', 'Order Status', 'Amount (PHP)', 'Product Revenue (PHP)', 'Recorded Ingredient Cost (PHP)', 'Estimated Gross Profit (PHP)']);
 
             $rows = $this->paidPaymentsQuery($from, $to)
-                ->select('p.payment_date', 'p.payment_method', 'o.order_id', 'o.order_status', 'o.total_amount')
+                ->leftJoin('order_stock_deductions as d', 'd.order_id', '=', 'o.order_id')
+                ->leftJoinSub(DB::table('order_items')->select('order_id')->selectRaw('SUM(subtotal) as product_revenue')->groupBy('order_id'), 'items', 'items.order_id', '=', 'o.order_id')
+                ->select('p.payment_date', 'p.payment_method', 'o.order_id', 'o.order_status', 'o.total_amount', 'items.product_revenue', 'd.total_ingredient_cost')
                 ->orderBy('p.payment_date')
                 ->orderBy('o.order_id')
                 ->cursor();
 
             foreach ($rows as $row) {
+                $costed = $row->order_status === 'Delivered' && $row->total_ingredient_cost !== null && $row->product_revenue !== null;
                 fputcsv($output, [
                     $row->payment_date,
                     'CP-' . (int) $row->order_id,
@@ -170,6 +149,9 @@ class SalesReportController extends Controller
                     'Paid',
                     $row->order_status,
                     number_format((float) $row->total_amount, 2, '.', ''),
+                    $row->product_revenue === null ? '' : number_format((float) $row->product_revenue, 2, '.', ''),
+                    $costed ? number_format((float) $row->total_ingredient_cost, 2, '.', '') : '',
+                    $costed ? number_format((float) $row->product_revenue - (float) $row->total_ingredient_cost, 2, '.', '') : '',
                 ]);
             }
             fclose($output);
@@ -178,11 +160,7 @@ class SalesReportController extends Controller
 
     private function paidPaymentsQuery(Carbon $from, Carbon $to): Builder
     {
-        return DB::table('payments as p')
-            ->join('orders as o', 'o.order_id', '=', 'p.order_id')
-            ->where('p.payment_status', 'Paid')
-            ->where('o.order_status', '!=', 'Cancelled')
-            ->whereBetween('p.payment_date', [$from, $to]);
+        return app(PaidSales::class)->query($from, $to);
     }
 
     /** @return array{Carbon, Carbon, string} */

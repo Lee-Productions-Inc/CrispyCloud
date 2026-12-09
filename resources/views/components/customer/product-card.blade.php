@@ -33,10 +33,10 @@ $isBeverage = \App\Support\MenuSections::isBeverageCategory($product->category?-
         <div class="ccm-card-heading">
             <h4><a href="{{ $productUrl }}">{{ $product->name }}</a></h4>
         </div>
-        <p class="ccm-card-description">{{ $product->description ?: 'Explore this Chick\'s Pops favorite and customize it your way.' }}</p>
+        @if(filled($product->description))<p class="ccm-card-description">{{ $product->description }}</p>@endif
         <div class="ccm-card-bottom">
             <div class="ccm-card-price"><small>{{ $isBeverage ? 'Price' : 'Starts at' }}</small><strong>₱{{ number_format((float) $product->base_price, 2) }}</strong></div>
-            <a class="ccm-card-cta" href="{{ $productUrl }}">{{ $isBeverage ? 'Choose drink' : 'Customize' }} <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <a class="ccm-card-cta" href="{{ $productUrl }}">{{ $isBeverage ? 'Select' : 'Customize' }} <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
                     <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg></a>
         </div>

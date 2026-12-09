@@ -1,0 +1,33 @@
+/* Scoped customer cancellation dialog; no admin or cart styling changes. */
+.cco-cancellation-dialog { position: fixed; inset: 0; margin: auto; width: min(480px, calc(100% - 28px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 0; border: 1px solid #e9dfe0; border-radius: 20px; background: #fff; color: #222b36; box-shadow: 0 24px 64px #1b132a33; }
+.cco-cancellation-dialog:not([open]), .cco-cancellation-dialog [hidden] { display: none !important; }
+.cco-cancellation-dialog::backdrop { background: #17151c80; }
+.cco-cancellation-inner { display: grid; gap: 16px; padding: 24px; text-align: left; font-size: 14px; }
+.cco-cancellation-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.cco-cancellation-head h2 { margin: 0 0 4px; font-size: 23px; line-height: 1.2; font-weight: 700; }
+.cco-cancellation-head p, .cco-cancellation-dialog small { margin: 0; color: #586474; font-size: 12px; line-height: 1.5; }
+.cco-cancellation-close { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 9px; border: 1px solid #e9dfe0; background: #fff; color: #53515a; font-size: 23px; line-height: 1; cursor: pointer; }
+.cco-cancellation-dialog fieldset { min-width: 0; display: grid; gap: 6px; border: 0; margin: 0; padding: 0; }
+.cco-cancellation-dialog legend { font-weight: 700; margin-bottom: 8px; }
+.cco-cancellation-option { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 9px 12px; border: 1px solid #e9e4e1; border-radius: 9px; cursor: pointer; }
+.cco-cancellation-option:has(input:checked) { border-color: #c8102e; background: #fff4f5; }
+.cco-cancellation-option input { width: 17px; height: 17px; flex: 0 0 17px; accent-color: #c8102e; }
+.cco-cancellation-other, .cco-cancellation-contact label { display: grid; gap: 6px; font-weight: 600; }
+.cco-cancellation-dialog textarea { width: 100%; padding: 10px 12px; border: 1px solid #d9dce0; border-radius: 9px; resize: vertical; font: inherit; font-weight: 500; background: #fff; color: #222b36; }
+.cco-cancellation-dialog :focus-visible { outline: 2px solid #c8102e; outline-offset: 2px; }
+.cco-cancellation-note { margin: 0; background: #f8f6f3; border-radius: 10px; padding: 12px; line-height: 1.55; color: #525b67; }
+.cco-cancellation-contact { display: grid; gap: 9px; overflow-wrap: anywhere; }
+.cco-cancellation-contact p { margin: 0; line-height: 1.5; }
+.cco-cancellation-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.cco-cancellation-actions .cco-button { min-height: 42px; }
+@media (max-width: 480px) { .cco-cancellation-inner { padding: 18px; } .cco-cancellation-actions > * { flex: 1 1 130px; } }
+
+/* Cancellation status is independent of the footer action row. */
+.cco-cancel-status { display: grid; gap: 5px; min-width: 0; max-width: 100%; padding: 14px 16px; border: 1px solid #e6e0dc; border-radius: 12px; background: #f8f6f3; color: #343d48; font-size: 13px; line-height: 1.55; text-align: left; overflow-wrap: anywhere; }
+.cco-cancel-status strong { font-size: 14px; color: #222b36; }
+.cco-cancel-status p { margin: 0; }
+.cco-cancel-status p span { font-weight: 600; }
+.cco-cancel-status--pending { background: #fff8ed; border-color: #ecd8b6; }
+.cco-cancel-status--approved { background: #f5f6f7; }
+.cco-order-card > .cco-cancel-status { margin: 0 24px 18px; }
+@media (max-width: 540px) { .cco-order-card > .cco-cancel-status { margin: 0 14px 14px; } }

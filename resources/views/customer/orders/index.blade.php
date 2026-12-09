@@ -28,9 +28,7 @@
 
         <header class="cco-page-intro">
             <div>
-                <span class="cco-eyebrow">YOUR CHICK'S POPS JOURNEY</span>
-                <h1>My orders<span class="cco-heading-dot">.</span></h1>
-                <p>Review what you've ordered and stay updated as your food is prepared.</p>
+                <h1>My orders</h1>
             </div>
             <a class="cco-text-action" href="{{ route('customer.menu') }}">Browse menu <span aria-hidden="true">↗</span></a>
         </header>
@@ -69,7 +67,6 @@
                 <article class="cco-order-card" aria-labelledby="cco-order-title-{{ $order->order_id }}">
                     <div class="cco-order-card-top">
                         <div class="cco-card-identity">
-                            <span class="cco-field-label">ORDER NUMBER</span>
                             <h2 id="cco-order-title-{{ $order->order_id }}">#CP-{{ $order->order_id }}</h2>
                             <p>Placed {{ $date?->format('M j, Y') ?? 'Date unavailable' }}@if($date) at {{ $date->format('g:i A') }}@endif</p>
                         </div>
@@ -80,13 +77,15 @@
                         <div>
                             <span class="cco-field-label">ITEMS</span>
                             <p class="cco-product-summary">{{ $preview ?: 'Order items unavailable' }}@if($remaining > 0) <span class="cco-muted">+ {{ $remaining }} more</span>@endif</p>
-                            <p class="cco-secondary-meta">{{ $order->items->sum('quantity') }} {{ $order->items->sum('quantity') === 1 ? 'item' : 'items' }} in this order</p>
+                            <p class="cco-secondary-meta">{{ \App\Support\CustomerItemCount::orderLabel($order->items) }}</p>
                         </div>
                         <div class="cco-card-amount">
                             <span class="cco-field-label">ORDER TOTAL</span>
                             <strong>{{ $money($order->total_amount) }}</strong>
                         </div>
                     </div>
+
+                    @include('customer.orders.partials.cancellation-status', ['order' => $order])
 
                     <div class="cco-order-card-footer">
                         <span class="cco-payment-hint">Payment: {{ $order->payment?->payment_status ?? 'Pending' }}</span>
@@ -101,15 +100,13 @@
                                     <button type="submit" class="cco-button cco-button--primary">Reorder</button>
                                 </form>
                             @endif
-                            @include('customer.orders.partials.cancel-form', ['order' => $order])
+                            @include('customer.orders.partials.cancel-form', ['order' => $order, 'hideCancellationStatus' => true])
                         </div>
                     </div>
                 </article>
             @empty
                 <section class="cco-empty" aria-labelledby="cco-empty-title">
-                    <span class="cco-empty-icon" aria-hidden="true">▤</span>
                     <h2 id="cco-empty-title">{{ $filter === 'all' ? 'No orders yet' : 'No ' . ($filter === 'active' ? 'active' : 'past') . ' orders' }}</h2>
-                    <p>{{ $filter === 'all' ? 'Once you place an order, you can review and track it here.' : 'There are no orders in this category right now.' }}</p>
                     @if($filter !== 'all')
                         <a class="cco-button cco-button--primary" href="{{ route('customer.orders.index', ['filter' => 'all']) }}">View all orders</a>
                     @else

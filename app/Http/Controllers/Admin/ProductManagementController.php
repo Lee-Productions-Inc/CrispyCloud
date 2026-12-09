@@ -157,7 +157,7 @@ class ProductManagementController extends Controller
             'image' => ['nullable', 'file', 'mimes:png,jpg,jpeg', 'max:4096'],
         ]);
 
-        // A beverage is a standalone menu product, not a food add-on.
+        // A beverage is a standalone product, not a food add-on.
         $selectedCategory = Category::findOrFail($data['category_id']);
         $isBeverage = (bool) preg_match('/(?:^|[^a-z])(?:drinks?|beverages?|refreshments?|juices?|milkshakes?|sodas?|coffees?|teas?|water)(?:$|[^a-z])/i', $selectedCategory->name);
         if ($isBeverage && (

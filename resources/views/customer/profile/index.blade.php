@@ -15,9 +15,7 @@ $initial = mb_strtoupper(mb_substr(trim($customer->full_name ?: 'C'), 0, 1));
     <div class="ccp-container">
         <header class="ccp-page-heading">
             <div>
-                <p class="ccp-eyebrow">YOUR ACCOUNT</p>
                 <h1>Profile &amp; addresses</h1>
-                <p>Keep your details and delivery addresses in one place.</p>
             </div>
             <a class="ccp-back-link" href="{{ route('customer.menu') }}">&larr; Back to menu</a>
         </header>
@@ -47,16 +45,13 @@ $initial = mb_strtoupper(mb_substr(trim($customer->full_name ?: 'C'), 0, 1));
                     <a href="#payment-info"><span aria-hidden="true">03</span> Payment information</a>
                     <a href="{{ route('customer.orders.index') }}"><span aria-hidden="true">↗</span> My orders</a>
                 </nav>
-                <p class="ccp-sidebar-tip">Need to track an order? Find its status in <a href="{{ route('customer.orders.index') }}">My Orders</a>.</p>
             </aside>
 
             <div class="ccp-content">
                 <section id="my-profile" class="ccp-panel" aria-labelledby="ccp-personal-title">
                     <div class="ccp-panel-head">
                         <div>
-                            <p class="ccp-kicker">ACCOUNT DETAILS</p>
                             <h2 id="ccp-personal-title">Personal information</h2>
-                            <p>Used for identifying and contacting you about your orders.</p>
                         </div>
                     </div>
 
@@ -91,9 +86,8 @@ $initial = mb_strtoupper(mb_substr(trim($customer->full_name ?: 'C'), 0, 1));
                 <section id="addresses" class="ccp-panel" aria-labelledby="ccp-addresses-title">
                     <div class="ccp-panel-head">
                         <div>
-                            <p class="ccp-kicker">DELIVERY</p>
                             <h2 id="ccp-addresses-title">Saved addresses</h2>
-                            <p>Your default address will be suggested automatically at checkout.</p>
+                            <p>Default address is used at checkout.</p>
                         </div>
                         <a class="ccp-inline-link" href="#new-address">Add address &darr;</a>
                     </div>
@@ -137,7 +131,7 @@ $initial = mb_strtoupper(mb_substr(trim($customer->full_name ?: 'C'), 0, 1));
                         </article>
                         @empty
                         <div class="ccp-empty"><strong>No saved addresses yet</strong>
-                            <p>Add an address to make checkout quicker next time.</p>
+                            <p>No saved addresses.</p>
                         </div>
                         @endforelse
                     </div>
@@ -160,13 +154,11 @@ $initial = mb_strtoupper(mb_substr(trim($customer->full_name ?: 'C'), 0, 1));
                 <section id="payment-info" class="ccp-panel ccp-payment-panel" aria-labelledby="ccp-payment-title">
                     <div class="ccp-panel-head">
                         <div>
-                            <p class="ccp-kicker">PAYMENT</p>
                             <h2 id="ccp-payment-title">Payment information</h2>
-                            <p>Choose your preferred option when you place an order.</p>
                         </div>
                     </div>
-                    <div class="ccp-payment-options"><span>Cash on Delivery (COD)</span><span>GCash (manual reference)</span></div>
-                    <p class="ccp-helper">No payment card or GCash login credentials are saved here. GCash is not an automatic payment gateway in this demo.</p>
+                    <div class="ccp-payment-options"><span>Cash on Delivery (COD)</span><span>GCash (demo)</span></div>
+                    <p class="ccp-helper">GCash is simulated. No payment credentials are stored.</p>
                 </section>
 
                 <form method="POST"

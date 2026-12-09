@@ -9,7 +9,7 @@
 
 
 <section class="a-panel ai-panel air-recipe-panel" aria-label="Configure inventory recipe">
-    <div class="air-step-head"><span class="air-step-number">1</span><div><h2>Choose a product</h2><p>Food and beverages only.</p></div></div>
+    <div class="air-step-head"><span class="air-step-number">1</span><div><h2>Choose a product</h2></div></div>
     <nav class="air-choice-tabs air-sub-tabs" aria-label="Product type">
         @foreach(['all' => 'All Products', 'food' => 'Food', 'beverages' => 'Beverages'] as $code => $label)
             <a class="{{ $section === $code ? 'active' : '' }}" href="{{ route('admin.inventory.recipes.index', ['section' => $code]) }}" @if($section === $code) aria-current="page" @endif>{{ $label }}</a>
@@ -52,15 +52,16 @@
                 @if($ingredients->isEmpty())
                     <div class="a-empty"><strong>No ingredients yet</strong><p><a href="{{ route('admin.inventory.create') }}">Add ingredients first</a>, unless this item intentionally consumes no tracked stock.</p></div>
                 @else
-                    <div class="air-step-head air-step-spaced"><span class="air-step-number">3</span><div><h3>Enter ingredient usage</h3><p>Enter usage per base product; use 0 for unused ingredients.</p></div></div>
+                    <div class="air-step-head air-step-spaced"><span class="air-step-number">3</span><div><h3>Ingredient usage</h3><p>Per base product; 0 for unused ingredients.</p></div></div>
                     <label class="ai-field air-ingredient-search" for="air-ingredient-search"><span>Search ingredients</span><input id="air-ingredient-search" type="search" placeholder="Search chicken, rice, Coke bottle…" autocomplete="off"></label>
+                    <div class="air-cost-summary"><span>Cost per base product</span><p id="air-recipe-cost" aria-live="polite">Estimated recipe cost: —</p><small>Current unit costs.</small></div>
                     <div class="a-table-wrap"><table class="a-table ai-table ai-recipe-table" id="air-recipe-table">
                         <thead><tr><th scope="col">Ingredient</th><th scope="col">Stock on hand</th><th scope="col">Used per item</th></tr></thead>
                         <tbody>@foreach($ingredients as $ingredient)
-                            <tr><td><strong>{{ $ingredient->ingredient_name }}</strong><small>Unit: {{ $ingredient->unit_of_measure }}</small></td>
+                            <tr><td><strong>{{ $ingredient->ingredient_name }}</strong><small>Unit: {{ $ingredient->unit_of_measure }} · {{ $ingredient->unit_cost === null ? 'Cost not set' : '₱' . \App\Support\IngredientCost::formatUnitCost($ingredient->unit_cost) . '/unit' }}</small></td>
                                 <td>{{ number_format((float)$ingredient->current_stock, 2) }} {{ $ingredient->unit_of_measure }}</td>
                                 <td><label class="ai-recipe-field"><span class="ai-sr-only">{{ $ingredient->ingredient_name }} used per item</span>
-                                    <input data-stock-amount type="number" name="quantities[{{ $ingredient->ingredient_id }}]" min="0" max="9999999.99" step="0.01" inputmode="decimal" value="{{ old('quantities.'.$ingredient->ingredient_id, $recipes[$ingredient->ingredient_id] ?? '0') }}" required>
+                                    <input data-stock-amount data-unit-cost="{{ $ingredient->unit_cost ?? '' }}" type="number" name="quantities[{{ $ingredient->ingredient_id }}]" min="0" max="9999999.99" step="0.01" inputmode="decimal" value="{{ old('quantities.'.$ingredient->ingredient_id, \App\Support\IngredientCost::formatQuantityInput($recipes[$ingredient->ingredient_id] ?? 0)) }}" required>
                                     <span>{{ $ingredient->unit_of_measure }}</span>
                                 </label></td>
                             </tr>
@@ -69,7 +70,7 @@
                 @endif
                 <div class="air-no-effect">
                     <label for="air-no-effect-checkbox"><input id="air-no-effect-checkbox" type="checkbox" name="no_stock_effect" value="1" @checked(old('no_stock_effect') || ($emptyConfigured && !old('quantities')))>
-                        <span><strong>No stock effect</strong><small>Clears quantities for products with no tracked stock usage.</small></span>
+                        <span><strong>No stock effect</strong><small>Clears all ingredient quantities.</small></span>
                     </label>
                 </div>
                 <label class="air-confirm"><input type="checkbox" name="confirmed_recipe" value="1" required><span>I confirm the quantities and units.</span></label>

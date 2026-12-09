@@ -18,11 +18,15 @@ class InventoryLog extends Model
         'quantity_changed',
         'log_date',
         'reason',
+        'unit_cost_at_movement',
+        'total_cost',
     ];
 
     protected $casts = [
         'quantity_changed' => 'decimal:3',
         'log_date' => 'datetime',
+        'unit_cost_at_movement' => 'decimal:4',
+        'total_cost' => 'decimal:2',
     ];
 
     public function ingredient(): BelongsTo

@@ -19,6 +19,7 @@ class OrderItem extends Model
         'unit_price',
         'subtotal',
         'item_notes',
+        'meal_group_key',
     ];
 
     protected $casts = [

@@ -169,9 +169,31 @@ class CheckoutController extends Controller
                 throw ValidationException::withMessages(['cart' => 'An item note is too long. Please customize again.']);
             }
 
-            $validatedLines[] = compact('product', 'quantity', 'addons', 'addonQuantities', 'components', 'sauce', 'notes', 'basePriceCents', 'unitPriceCents');
+            $validatedLines[$lineId] = compact('product', 'quantity', 'addons', 'addonQuantities', 'components', 'sauce', 'notes', 'basePriceCents', 'unitPriceCents');
             $subtotalCents += $unitPriceCents * $quantity;
         }
+
+        // Persist an explicit meal/drink association only if both selected lines are valid.
+        $groups = [];
+        foreach ($cart as $lineId => $line) {
+            $parent = $line['meal_line_id'] ?? null;
+            if ($parent === null) continue;
+            $meal = $validatedLines[$parent] ?? null;
+            $drink = $validatedLines[$lineId];
+            if (!$meal || $parent === $lineId || !empty($cart[$parent]['meal_line_id']) || isset($groups[$parent])
+                || MenuSections::isBeverageCategory($meal['product']->category?->name)
+                || !MenuSections::isBeverageCategory($drink['product']->category?->name)
+                || $meal['quantity'] !== $drink['quantity']) {
+                throw ValidationException::withMessages(['cart' => 'A meal and drink selection changed. Please edit the meal in your cart.']);
+            }
+            $key = (string) \Illuminate\Support\Str::uuid();
+            $groups[$parent] = $key;
+            $groups[$lineId] = $key;
+        }
+        foreach ($validatedLines as $lineId => &$line) {
+            $line['meal_group_key'] = $groups[$lineId] ?? null;
+        }
+        unset($line);
 
         if (!empty($validated['save_contact_phone']) && mb_strlen(trim($validated['recipient_phone'])) > 20) {
             throw ValidationException::withMessages(['recipient_phone' => 'Account phone number must be 20 characters or fewer.']);
@@ -203,6 +225,7 @@ class CheckoutController extends Controller
                     'unit_price' => self::asDecimal($line['basePriceCents']),
                     'subtotal' => self::asDecimal($line['unitPriceCents'] * $line['quantity']),
                     'item_notes' => $instructions !== '' ? $instructions : null,
+                    'meal_group_key' => $line['meal_group_key'],
                 ]);
 
                 foreach ($line['addons'] as $addon) {
@@ -275,14 +298,14 @@ class CheckoutController extends Controller
             return [];
         }
 
-        return array_intersect_key($cart, array_fill_keys($selected, true));
+        return array_intersect_key($cart, array_fill_keys(CartController::expandSelection($cart, $selected), true));
     }
 
     private function ensureSchemaIsReady(): void
     {
         $required = [
             'orders' => ['order_id', 'customer_id', 'order_date', 'total_amount', 'order_status', 'order_type'],
-            'order_items' => ['order_item_id', 'order_id', 'product_id', 'quantity', 'unit_price', 'subtotal', 'item_notes'],
+            'order_items' => ['order_item_id', 'order_id', 'product_id', 'quantity', 'unit_price', 'subtotal', 'item_notes', 'meal_group_key'],
             'order_item_customizations' => ['order_item_id', 'addon_id', 'addon_quantity', 'addon_price'],
             'order_item_removals' => ['order_item_id', 'component_id'],
             'payments' => ['order_id', 'payment_method', 'payment_status', 'payment_date', 'reference_number'],

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Ingredient;
 use App\Models\InventoryLog;
+use App\Support\IngredientCost;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -41,8 +42,11 @@ class InventoryController extends Controller
         $lowIngredients = Ingredient::where('current_stock', '>', 0)->whereColumn('current_stock', '<=', 'reorder_level')->count();
         $outIngredients = Ingredient::where('current_stock', '<=', 0)->count();
 
+        $inventoryValue = (float) Ingredient::whereNotNull('unit_cost')->sum(DB::raw('current_stock * unit_cost'));
+        $uncostedIngredients = Ingredient::whereNull('unit_cost')->where('current_stock', '>', 0)->count();
+
         return view('admin.inventory.index', compact(
-            'ingredients', 'search', 'status', 'totalIngredients', 'lowIngredients', 'outIngredients'
+            'ingredients', 'search', 'status', 'totalIngredients', 'lowIngredients', 'outIngredients', 'inventoryValue', 'uncostedIngredients'
         ));
     }
 
@@ -60,6 +64,7 @@ class InventoryController extends Controller
             'ingredient_name' => ['required', 'string', 'max:120', Rule::unique('ingredients', 'ingredient_name')],
             'unit_of_measure' => ['required', Rule::in(self::UNITS)],
             'reorder_level' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
+            'unit_cost' => ['nullable', 'numeric', 'min:0', 'max:999999.9999', 'decimal:0,4'],
             'opening_stock' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
         ]);
 
@@ -67,6 +72,7 @@ class InventoryController extends Controller
             $ingredient = Ingredient::create([
                 'ingredient_name' => trim($data['ingredient_name']),
                 'unit_of_measure' => $data['unit_of_measure'],
+                'unit_cost' => $data['unit_cost'] ?? null,
                 'current_stock' => number_format((float) $data['opening_stock'], 2, '.', ''),
                 'reorder_level' => number_format((float) $data['reorder_level'], 2, '.', ''),
             ]);
@@ -92,6 +98,7 @@ class InventoryController extends Controller
         $item = Ingredient::findOrFail($ingredient);
         $data = $request->validate([
             'ingredient_name' => ['required', 'string', 'max:120', Rule::unique('ingredients', 'ingredient_name')->ignore($item->ingredient_id, 'ingredient_id')],
+            'unit_cost' => ['present', 'nullable', 'numeric', 'min:0', 'max:999999.9999', 'decimal:0,4'],
             'unit_of_measure' => ['required', Rule::in(self::UNITS)],
             'reorder_level' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
         ]);
@@ -108,6 +115,7 @@ class InventoryController extends Controller
             'ingredient_name' => trim($data['ingredient_name']),
             'unit_of_measure' => $data['unit_of_measure'],
             'reorder_level' => number_format((float) $data['reorder_level'], 2, '.', ''),
+            'unit_cost' => $data['unit_cost'],
         ]);
 
         return redirect()->route('admin.inventory.index')->with('success', 'Ingredient details updated. To change its stock, use Adjust Stock.');
@@ -120,6 +128,7 @@ class InventoryController extends Controller
             'quantity' => ['required', 'numeric', 'min:0.01', 'max:99999999.99', 'decimal:0,2'],
             'reason' => ['required', 'string', 'max:40'],
             'reason_other' => ['nullable', 'string', 'min:3', 'max:450'],
+            'purchase_cost' => ['nullable', 'numeric', 'min:0', 'max:99999999999.99', 'decimal:0,2'],
         ]);
         $options = $data['direction'] === 'add' ? self::STOCK_IN_REASONS : self::STOCK_OUT_REASONS;
         if (!in_array($data['reason'], $options, true)) {
@@ -128,12 +137,24 @@ class InventoryController extends Controller
         if ($data['reason'] === 'Other' && !filled(trim($data['reason_other'] ?? ''))) {
             throw ValidationException::withMessages(['reason_other' => 'Explain the reason for this stock adjustment.']);
         }
+        $isPurchase = $data['direction'] === 'add' && $data['reason'] === 'Supplier purchase';
+        $purchaseCost = $data['purchase_cost'] ?? null;
+        if ($purchaseCost !== null && !$isPurchase) {
+            throw ValidationException::withMessages(['purchase_cost' => 'Purchase cost is only for supplier purchases.']);
+        }
+        if ($isPurchase && $purchaseCost === null) {
+            throw ValidationException::withMessages(['purchase_cost' => 'Enter the total purchase cost for the quantity received.']);
+        }
+        $newUnitCost = $isPurchase ? IngredientCost::purchaseUnitCost($data['quantity'], $purchaseCost) : null;
+        if ($newUnitCost !== null && ((float) $newUnitCost > 999999.9999 || ((float) $purchaseCost > 0 && (float) $newUnitCost === 0.0))) {
+            throw ValidationException::withMessages(['purchase_cost' => 'Unit cost is outside the supported precision. Check the quantity and cost.']);
+        }
         $data['reason'] = $data['reason'] === 'Other'
             ? 'Other: ' . trim($data['reason_other']) : $data['reason'];
         $delta = $this->toHundredths($data['quantity']);
         $signedDelta = $data['direction'] === 'add' ? $delta : -$delta;
 
-        DB::transaction(function () use ($ingredient, $data, $signedDelta) {
+        DB::transaction(function () use ($ingredient, $data, $signedDelta, $newUnitCost, $purchaseCost) {
             // Database transaction + row lock on engines that support SELECT ... FOR UPDATE.
             $item = Ingredient::query()->lockForUpdate()->findOrFail($ingredient);
             $current = $this->toHundredths($item->current_stock);
@@ -149,9 +170,13 @@ class InventoryController extends Controller
                 ]);
             }
 
-            $item->update(['current_stock' => $this->formatHundredths($next)]);
+            $updates = ['current_stock' => $this->formatHundredths($next)];
+            if ($newUnitCost !== null) {
+                $updates['unit_cost'] = $newUnitCost;
+            }
+            $item->update($updates);
             $this->writeLog($item, $data['direction'] === 'add' ? 'Stock In' : 'Stock Out',
-                $this->formatHundredths($signedDelta), trim($data['reason']));
+                $this->formatHundredths($signedDelta), trim($data['reason']), $purchaseCost);
         });
 
         return redirect()->route('admin.inventory.index')->with('success', 'Stock updated and recorded in the inventory log.');
@@ -170,7 +195,7 @@ class InventoryController extends Controller
         return view('admin.inventory.logs', compact('logs', 'ingredients', 'ingredientId'));
     }
 
-    private function writeLog(Ingredient $ingredient, string $type, string|float|int $quantity, string $reason): void
+    private function writeLog(Ingredient $ingredient, string $type, string|float|int $quantity, string $reason, string|float|int|null $purchaseCost = null): void
     {
         InventoryLog::create([
             'ingredient_id' => $ingredient->ingredient_id,
@@ -179,6 +204,8 @@ class InventoryController extends Controller
             'quantity_changed' => number_format((float) $quantity, 3, '.', ''),
             'log_date' => now(),
             'reason' => $reason,
+            'unit_cost_at_movement' => $ingredient->unit_cost,
+            'total_cost' => $purchaseCost ?? IngredientCost::lineCost($quantity, $ingredient->unit_cost),
         ]);
     }
 

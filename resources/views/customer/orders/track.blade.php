@@ -17,8 +17,8 @@
     $stageIndex = array_search($order->order_status, $statusStages, true);
     $stageIndex = $stageIndex === false ? 0 : $stageIndex;
     $steps = [
-        ['name' => 'Preparing', 'description' => 'Your order has been received and is being prepared.'],
-        ['name' => 'Delivered', 'description' => 'The order has been marked as delivered.'],
+        ['name' => 'Preparing', 'description' => 'Order received.'],
+        ['name' => 'Delivered', 'description' => 'Delivery completed.'],
     ];
     $date = $order->order_date ?? $order->created_at;
 @endphp
@@ -36,9 +36,8 @@
 
         <header class="cco-page-intro cco-page-intro--detail">
             <div>
-                <span class="cco-eyebrow">ORDER STATUS</span>
                 <h1>{{ $isCancelled ? 'Order cancelled' : 'Track your order' }}<span class="cco-heading-dot">.</span></h1>
-                <p>#CP-{{ $order->order_id }} · {{ $order->items->sum('quantity') }} {{ $order->items->sum('quantity') === 1 ? 'item' : 'items' }}@if($date) · Placed {{ $date->format('M j, Y') }}@endif</p>
+                <p>#CP-{{ $order->order_id }} · {{ \App\Support\CustomerItemCount::orderLabel($order->items) }}@if($date) · Placed {{ $date->format('M j, Y') }}@endif</p>
             </div>
             <span class="cco-status cco-status--{{ $tone }}"><span class="cco-status-dot" aria-hidden="true"></span>{{ $order->order_status }}</span>
         </header>
@@ -49,7 +48,7 @@
 
         @if($isCancelled)
             <div class="cco-notice cco-notice--danger" role="status">
-                <strong>This order was cancelled.</strong> Its delivery progress is no longer active. You can still view the order details below.
+                <strong>Delivery cancelled.</strong>
             </div>
         @endif
 
@@ -58,11 +57,10 @@
                 <section class="cco-surface" aria-labelledby="cco-progress-heading">
                     <div class="cco-surface-header">
                         <div>
-                            <span class="cco-eyebrow">AT A GLANCE</span>
                             <h2 id="cco-progress-heading">Order progress</h2>
                         </div>
                     </div>
-                    <p class="cco-section-explainer">Updates appear here when the business changes your order's recorded status. Refresh this page to check again.</p>
+                    <p class="cco-section-explainer">Refresh to check the latest status.</p>
                     <ol class="cco-timeline">
                         @foreach($steps as $index => $step)
                             @php
@@ -80,12 +78,13 @@
                             </li>
                         @endforeach
                     </ol>
+                    @include('customer.orders.partials.cancellation-status', ['order' => $order])
                     <div class="cco-surface-actions">
                         <a class="cco-button cco-button--primary" href="{{ route('customer.orders.track', $order->order_id) }}">Refresh status <span aria-hidden="true">↻</span></a>
                         <a class="cco-button cco-button--outline" href="{{ route('customer.orders.index') }}">Back to orders</a>
-                        @include('customer.orders.partials.cancel-form', ['order' => $order])
+                        @include('customer.orders.partials.cancel-form', ['order' => $order, 'hideCancellationStatus' => true])
                     </div>
-                    <p class="cco-helper-note">Tracking reflects database updates only. No live driver location or delivery-time estimate is available.</p>
+                    <p class="cco-helper-note">Status tracking only; no live location or ETA.</p>
                 </section>
             </div>
 
@@ -129,6 +128,9 @@
                     <div class="cco-info-block">
                         <span class="cco-field-label">PAYMENT</span>
                         <p>{{ $order->payment?->payment_method ?? 'Not recorded' }} · {{ $order->payment?->payment_status ?? 'Pending' }}</p>
+                    @if($order->order_status === 'Cancelled' && $order->payment?->payment_method === 'GCash' && $order->payment?->payment_status === 'Paid')
+                        <p class="cco-section-explainer">Original payment retained. No refund confirmed.</p>
+                    @endif
                     </div>
                 </section>
             </aside>

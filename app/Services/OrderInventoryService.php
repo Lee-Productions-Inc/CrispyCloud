@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Ingredient;
 use App\Models\InventoryLog;
 use App\Models\Order;
+use App\Support\IngredientCost;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -107,7 +108,16 @@ class OrderInventoryService
             throw ValidationException::withMessages(['order_status' => 'Administrator authentication is required.']);
         }
 
+        $totalCost = 0.0;
+        $hasAllCosts = true;
         foreach ($balances as $ingredientId => $entry) {
+            $unitCost = $ingredients[$ingredientId]->unit_cost;
+            $lineCost = IngredientCost::lineCost($entry['deduct'] / 100, $unitCost);
+            if ($lineCost === null) {
+                $hasAllCosts = false;
+            } else {
+                $totalCost += (float) $lineCost;
+            }
             $ingredients[$ingredientId]->update(['current_stock' => $this->formatted($entry['after'])]);
             InventoryLog::create([
                 'ingredient_id' => $ingredientId,
@@ -115,6 +125,8 @@ class OrderInventoryService
                 'log_type' => 'Order Fulfilled',
                 'quantity_changed' => number_format(-$entry['deduct'] / 100, 3, '.', ''),
                 'log_date' => now(),
+                'unit_cost_at_movement' => $unitCost,
+                'total_cost' => $lineCost,
                 'reason' => 'Automatic stock deduction for delivered order #CP-' . $order->order_id,
             ]);
         }
@@ -124,6 +136,7 @@ class OrderInventoryService
             'order_id' => $order->order_id,
             'admin_user_id' => $adminId,
             'deducted_at' => now(),
+            'total_ingredient_cost' => $hasAllCosts ? number_format($totalCost, 2, '.', '') : null,
             'created_at' => now(),
             'updated_at' => now(),
         ]);

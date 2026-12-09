@@ -29,9 +29,30 @@
         return match ? `#CP-${match[1]}` : "this order";
     }
 
-    function describe(form) {
+    function describe(form, submitter) {
         const path = destination(form);
         const method = requestMethod(form);
+
+        if (/\/admin\/orders\/\d+\/cancellation$/.test(path) && method === "PATCH") {
+            if (submitter?.name !== "decision") return null;
+            if (submitter.value === "Approved") {
+                return {
+                    title: `Approve cancellation for ${orderNumber(path)}?`,
+                    message: "This cancels the order without deducting inventory or issuing a refund. It cannot be restored.",
+                    action: "Approve cancellation",
+                    tone: "danger",
+                };
+            }
+            if (submitter.value === "Declined") {
+                return {
+                    title: `Decline cancellation for ${orderNumber(path)}?`,
+                    message: "The order will remain Preparing and can be fulfilled again.",
+                    action: "Decline request",
+                    tone: "caution",
+                };
+            }
+            return null;
+        }
 
         if (form.classList.contains("a-os-status-form") && method === "PATCH") {
             const status = form.elements.namedItem("order_status")?.value;
@@ -92,19 +113,6 @@
                 title: "Delete this food extra?",
                 message: `${label}. This cannot be undone. Food extras referenced by old orders remain protected by the server.`,
                 action: "Delete extra",
-                tone: "danger",
-            };
-        }
-
-        if (
-            form.classList.contains("ar-expense-void-form") &&
-            method === "POST"
-        ) {
-            return {
-                title: "Void this spending entry?",
-                message:
-                    "The entry will be excluded from spending totals. Its audit history will be kept.",
-                action: "Void entry",
                 tone: "danger",
             };
         }
@@ -235,7 +243,7 @@
             event.defaultPrevented
         )
             return;
-        const prompt = describe(form);
+        const prompt = describe(form, event.submitter);
         if (!prompt) return;
         event.preventDefault();
         const submitter = event.submitter || null;

@@ -10,12 +10,21 @@
         const otherWrap = form.querySelector('[data-stock-other-wrap]');
         const other = form.querySelector('input[name="reason_other"]');
         if (!direction || !reason || !otherWrap || !other) return;
+        const costWrap = form.querySelector('[data-purchase-cost-wrap]');
+        const cost = form.querySelector('input[name="purchase_cost"]');
         function updateOther() {
             const enabled = reason.value === 'Other';
             otherWrap.hidden = !enabled;
             other.disabled = !enabled;
             other.required = enabled;
             if (!enabled) other.value = '';
+            if (costWrap && cost) {
+                const purchase = direction.value === 'add' && reason.value === 'Supplier purchase';
+                costWrap.hidden = !purchase;
+                cost.disabled = !purchase;
+                cost.required = purchase;
+                if (!purchase) cost.value = '';
+            }
         }
         function updateReasons() {
             const selected = reason.value;

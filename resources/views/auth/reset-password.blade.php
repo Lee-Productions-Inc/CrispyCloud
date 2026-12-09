@@ -3,9 +3,7 @@
 @section('content')
 <section class="cca-reset-card" aria-labelledby="reset-title">
     <a class="cca-reset-back" href="{{ route('login') }}">← Back to sign in</a>
-    <p class="cca-kicker">ACCOUNT RECOVERY</p>
     <h1 id="reset-title">Choose a new password</h1>
-    <p>Enter a new password for your Chick's Pops customer account.</p>
     @if($errors->any())<div role="alert" class="cca-alert">{{ $errors->first() }}</div>@endif
     <form method="POST" action="{{ route('password.update') }}" class="cca-form">
         @csrf

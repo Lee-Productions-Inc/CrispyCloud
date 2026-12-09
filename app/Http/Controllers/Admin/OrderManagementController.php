@@ -37,6 +37,9 @@ class OrderManagementController extends Controller
 
         DB::transaction(function () use ($order, $data): void {
             $record = Order::query()->where('order_type', 'Delivery')->lockForUpdate()->findOrFail($order);
+            if ($record->hasPendingCancellation()) {
+                throw ValidationException::withMessages(['order_status' => 'Resolve the cancellation request before changing order status.']);
+            }
             $current = $record->order_status;
             $next = $data['order_status'];
 
@@ -116,6 +119,9 @@ class OrderManagementController extends Controller
     {
         DB::transaction(function () use ($order): void {
             $record = Order::query()->where('order_type', 'Delivery')->lockForUpdate()->findOrFail($order);
+            if ($record->hasPendingCancellation()) {
+                throw ValidationException::withMessages(['payment' => 'Resolve the cancellation request before changing payment status.']);
+            }
             $payment = $record->payment()->lockForUpdate()->first();
 
             if (!$payment) {

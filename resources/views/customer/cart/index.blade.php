@@ -10,9 +10,9 @@
 
 @php
     $price = fn (int $cents): string => '₱' . number_format($cents / 100, 2);
-    $totalQuantity = collect($items)->sum(fn ($item) => (int) ($item['quantity'] ?? 0));
+    $totalQuantity = \App\Support\CustomerItemCount::cart($items);
     $selected = array_intersect_key($items, array_fill_keys($selectedLineIds, true));
-    $selectedQuantity = collect($selected)->sum(fn ($item) => (int) ($item['quantity'] ?? 0));
+    $selectedQuantity = \App\Support\CustomerItemCount::cart($selected);
     $selectedSubtotal = collect($selected)->sum(fn ($item) => (int) $item['unit_price_cents'] * (int) $item['quantity']);
 @endphp
 
@@ -25,9 +25,7 @@
 
         <div class="ccc-page-heading">
             <div>
-                <span class="ccc-eyebrow">YOUR ORDER</span>
                 <h1>Your cart<span class="ccc-heading-period">.</span></h1>
-                <p>Review your selections, update quantities, and continue when you're ready.</p>
             </div>
             <a class="ccc-secondary-link" href="{{ route('customer.menu') }}">
                 <span aria-hidden="true">←</span> Continue shopping
@@ -57,7 +55,7 @@
         <div class="ccc-two-column grid">
             <section class="ccc-card ccc-cart-list rounded-2xl" aria-labelledby="ccc-items-title">
                 <div class="ccc-card-header">
-                    <h2 id="ccc-items-title">Items in your cart</h2>
+                    <h2 id="ccc-items-title">Cart items</h2>
                     <div class="flex flex-wrap items-center gap-3">
                         <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs font-bold text-[#596473]">
                             <input type="checkbox" data-select-all class="!h-4 !w-4 !min-w-4 cursor-pointer accent-[#c8102e]" @checked(count($selected) === count($items))>
@@ -72,7 +70,7 @@
                         $item = $items[$lineId];
                         $groupItems = array_intersect_key($items, array_fill_keys($groupIds, true));
                         $linkedDrinks = array_diff_key($groupItems, [$lineId => true]);
-                        $groupQuantity = collect($groupItems)->sum(fn ($line) => (int) $line['quantity']);
+                        $groupQuantity = (int) $item['quantity'];
                         $imagePath = 'images/products/' . \Illuminate\Support\Str::slug($item['name']) . '.png';
                         $hasImage = is_file(public_path($imagePath));
                         $lineTotalCents = collect($groupItems)->sum(fn ($line) => (int) $line['unit_price_cents'] * (int) $line['quantity']);
@@ -105,7 +103,7 @@
                                 @if(!empty($item['add_ons']))
                                     <div><dt>Extras</dt><dd>
                                         @foreach($item['add_ons'] as $addon)
-                                            <span>{{ (int) ($addon['quantity'] ?? 1) }} × {{ $addon['name'] }} per item (+{{ $price((int) $addon['price_cents'] * (int) ($addon['quantity'] ?? 1)) }} per item){{ !$loop->last ? ',' : '' }}</span>
+                                            <span>{{ (int) ($addon['quantity'] ?? 1) }} × {{ $addon['name'] }} (+{{ $price((int) $addon['price_cents'] * (int) ($addon['quantity'] ?? 1)) }} / meal){{ !$loop->last ? ',' : '' }}</span>
                                         @endforeach
                                     </dd></div>
                                 @endif
@@ -128,7 +126,7 @@
                                 @endif
                             </dl>
                             @endif
-                            <a href="{{ route('customer.customize', $item['product_id']) }}" class="ccc-text-link">Customize another</a>
+                            <a href="{{ route('customer.cart.edit', $lineId) }}" class="ccc-text-link">Edit item</a>
                         </div>
 
                         <div class="ccc-item-actions max-[971px]:col-start-3! max-[541px]:col-start-1!">
@@ -153,13 +151,12 @@
             </section>
 
             <aside class="ccc-card ccc-summary-card rounded-2xl" aria-labelledby="ccc-summary-title">
-                <span class="ccc-eyebrow">BEFORE CHECKOUT</span>
                 <h2 id="ccc-summary-title">Order summary</h2>
                 <div class="ccc-summary-rows">
-                    <div><span>Subtotal (<span data-selected-quantity>{{ $selectedQuantity }}</span> selected)</span><strong data-selected-subtotal>{{ $price($selectedSubtotal) }}</strong></div>
+                    <div><span>Selected items</span><strong data-selected-quantity>{{ $selectedQuantity }}</strong></div>
                     <div><span>Delivery fee</span><span>Shown at checkout</span></div>
                 </div>
-                <div class="ccc-summary-total"><span>Selected total</span><strong data-selected-subtotal>{{ $price($selectedSubtotal) }}</strong></div>
+                <div class="ccc-summary-total"><span>Subtotal</span><strong data-selected-subtotal>{{ $price($selectedSubtotal) }}</strong></div>
                 <form id="cart-checkout-selection" action="{{ route('customer.cart.checkout-selection') }}" method="POST">
                     @csrf
                     <button type="submit" data-checkout-button class="ccc-primary-button disabled:cursor-not-allowed disabled:opacity-50" @disabled(!$selectedQuantity)>
@@ -173,8 +170,7 @@
             <section class="ccc-empty-state" aria-labelledby="ccc-empty-title">
                 <span class="ccc-empty-icon" aria-hidden="true">🛍️</span>
                 <h2 id="ccc-empty-title">Your cart is empty</h2>
-                <p>Your next favorite chicken pops are waiting. Explore the menu to get started.</p>
-                <a href="{{ route('customer.menu') }}" class="ccc-primary-button">Explore the menu <span aria-hidden="true">→</span></a>
+                <a href="{{ route('customer.menu') }}" class="ccc-primary-button">Browse menu <span aria-hidden="true">→</span></a>
             </section>
         @endif
     </div>

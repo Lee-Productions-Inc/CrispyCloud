@@ -59,7 +59,7 @@
                         <div id="pos-sauce-options" role="group" aria-label="Included sauce choices"></div>
                     </div>
                 </div>
-                <p class="pos-beverage-note" id="pos-beverage-note" hidden>Drinks are ordered as separate items.</p>
+                <p class="pos-beverage-note" id="pos-beverage-note" hidden>Drinks</p>
                 <div class="pos-field"><label for="pos-notes">Special instructions (optional)</label><textarea id="pos-notes" rows="2" maxlength="500" placeholder="Any special request?"></textarea></div>
                 <div id="pos-picker-error" class="pos-client-error" role="alert" hidden></div>
                 <button class="pos-btn pos-btn-primary pos-add" id="pos-add-line" type="button">Add to order · <span id="pos-item-preview-total">₱0.00</span></button>
@@ -94,27 +94,30 @@
             <div class="pos-client-error" id="pos-client-error" role="alert" hidden></div>
             <button type="submit" id="pos-record" class="pos-btn pos-btn-primary pos-record">Save sale &amp; receipt</button>
         </form>
-        <p class="pos-help pos-after-note">Mark as Served after handover.</p>
+        <p class="pos-help pos-after-note">Mark Served after handover.</p>
     </section>
 </div>
 
 <section class="a-panel pos-recent" aria-labelledby="pos-recent-title">
-    <details class="pos-recent-details">
+    <details class="pos-recent-details" @if($recent->contains('order_status', 'Preparing')) open @endif>
         <summary id="pos-recent-title"><span>Recent walk-in sales</span><span class="pos-recent-indicator">Show receipts <span aria-hidden="true">⌄</span></span></summary>
         <div class="pos-recent-content">
-        <a class="pos-all-history" href="{{ route('admin.pos.history') }}">View full history →</a>
+        <div class="cc-pos-queue-head">
+            <p class="cc-queue-note">Waiting sales first</p>
+            <a class="pos-all-history" href="{{ route('admin.pos.history') }}">View full history →</a>
+        </div>
     @if($recent->isEmpty())
         <p class="pos-help">No walk-in sales yet.</p>
     @else
-        <div class="a-table-wrap"><table class="a-table">
+        <div class="a-table-wrap"><table class="a-table cc-pos-table">
             <thead><tr><th scope="col">Receipt</th><th scope="col">Time</th><th scope="col">Items</th><th scope="col">Total</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
             <tbody>@foreach($recent as $order)
-                <tr>
+                <tr @class(['cc-queue-active' => $order->order_status === 'Preparing'])>
                     <td><strong>#CP-{{ $order->order_id }}</strong></td>
                     <td>{{ $order->order_date?->format('M d · h:i A') }}</td>
                     <td>{{ $order->items->sum('quantity') }}</td>
                     <td>₱{{ number_format((float) $order->total_amount, 2) }}</td>
-                    <td><span class="pos-status {{ $order->order_status === 'Delivered' ? 'pos-status-done' : '' }}">{{ $order->order_status === 'Delivered' ? 'Served' : 'Preparing' }}</span></td>
+                    <td><span class="pos-status {{ $order->order_status === 'Delivered' ? 'pos-status-done' : ($order->order_status === 'Cancelled' ? 'cc-pos-cancelled' : '') }}">{{ $order->order_status === 'Delivered' ? 'Served' : $order->order_status }}</span></td>
                     <td><a href="{{ route('admin.pos.show', $order->order_id) }}">View receipt →</a></td>
                 </tr>
             @endforeach</tbody>

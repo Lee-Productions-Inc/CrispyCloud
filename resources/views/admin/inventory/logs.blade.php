@@ -13,11 +13,13 @@
         <div class="a-empty"><span aria-hidden="true">▤</span><strong>No stock changes recorded</strong></div>
     @else
         <div class="a-table-wrap"><table class="a-table ai-table">
-            <thead><tr><th scope="col">Date</th><th scope="col">Ingredient</th><th scope="col">Change</th><th scope="col">Reason</th><th scope="col">Updated by</th></tr></thead>
+            <thead><tr><th scope="col">Date</th><th scope="col">Ingredient</th><th scope="col">Change</th><th scope="col">Unit cost</th><th scope="col">Movement cost</th><th scope="col">Reason</th><th scope="col">Updated by</th></tr></thead>
             <tbody>@foreach($logs as $log)<tr>
                 <td>{{ $log->log_date?->format('M d, Y · h:i A') }}</td>
                 <td><strong>{{ $log->ingredient?->ingredient_name ?? 'Deleted ingredient' }}</strong><small>{{ $log->log_type }}</small></td>
                 <td><strong class="{{ (float)$log->quantity_changed >= 0 ? 'ai-positive' : 'ai-negative' }}">{{ (float)$log->quantity_changed > 0 ? '+' : '' }}{{ number_format((float)$log->quantity_changed, 2) }} {{ $log->ingredient?->unit_of_measure }}</strong></td>
+                <td>{{ $log->unit_cost_at_movement === null ? '—' : '₱' . \App\Support\IngredientCost::formatUnitCost($log->unit_cost_at_movement) }}</td>
+                <td>{{ $log->total_cost === null ? '—' : '₱' . number_format((float)$log->total_cost, 2) }}</td>
                 <td class="ai-wrap-cell">{{ $log->reason ?: '—' }}</td>
                 <td>{{ $log->admin?->full_name ?? 'Unknown admin' }}</td>
             </tr>@endforeach</tbody>

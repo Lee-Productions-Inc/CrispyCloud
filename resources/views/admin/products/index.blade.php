@@ -3,7 +3,7 @@
 @section('content')
 <div class="a-page-head ap-heading cp-admin-heading">
     <div>
-        <h1>Product management</h1>
+        <h1>Products</h1>
 
     </div>
     <div class="ap-actions">
@@ -43,7 +43,7 @@
     </div>
     @if($products->isEmpty())
     <div class="a-empty"><strong>No matching products</strong>
-        <p>Try another filter or add a product.</p><a href="{{ route('admin.products.create') }}" class="ap-primary">Add product</a>
+        <p>Try another filter.</p><a href="{{ route('admin.products.create') }}" class="ap-primary">Add product</a>
     </div>
     @else
     <div class="a-table-wrap">
@@ -67,7 +67,7 @@
                     <td>
                         <div class="ap-product-cell">
                             <div class="ap-thumb">@if($imageExists)<img src="{{ asset($imgPath) }}" loading="lazy" alt="">@else<span aria-hidden="true">🍗</span>@endif</div>
-                            <div><strong>{{ $product->name }}</strong><small>#{{ $product->product_id }} · {{ \Illuminate\Support\Str::limit($product->description ?: 'No description provided', 55) }}</small></div>
+                            <div><strong>{{ $product->name }}</strong>@if(filled($product->description))<small>{{ \Illuminate\Support\Str::limit($product->description, 55) }}</small>@endif</div>
                         </div>
                     </td>
                     <td>{{ $product->category?->name ?? 'Uncategorized' }}</td>

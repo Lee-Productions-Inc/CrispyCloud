@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,7 +25,26 @@ class Order extends Model
     protected $casts = [
         'order_date' => 'datetime',
         'total_amount' => 'decimal:2',
+        'cancellation_requested_at' => 'datetime',
+        'cancellation_resolved_at' => 'datetime',
     ];
+
+    public function hasPendingCancellation(): bool
+    {
+        return $this->order_status === 'Preparing' && $this->cancellation_request_status === 'Pending';
+    }
+
+    /** Cancellation requests first, then active work (FIFO), then history. */
+    public function scopePrioritizePreparing(Builder $query): Builder
+    {
+        return $query
+            ->orderByRaw("CASE WHEN order_status = ? AND cancellation_request_status = ? THEN 0 WHEN order_status = ? THEN 1 ELSE 2 END", ['Preparing', 'Pending', 'Preparing'])
+            ->orderByRaw("CASE WHEN order_status = ? AND cancellation_request_status = ? THEN cancellation_requested_at END ASC", ['Preparing', 'Pending'])
+            ->orderByRaw("CASE WHEN order_status = ? THEN order_date END ASC", ['Preparing'])
+            ->orderByRaw("CASE WHEN order_status = ? THEN order_id END ASC", ['Preparing'])
+            ->orderByDesc('order_date')
+            ->orderByDesc('order_id');
+    }
 
     public function customer(): BelongsTo
     {

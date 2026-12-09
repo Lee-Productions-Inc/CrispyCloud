@@ -61,7 +61,7 @@ if (customizer) {
         const total = (unitPrice + drinkPrice) * quantity;
         if (drinkPriceDisplay) drinkPriceDisplay.textContent = formatPrice.format(drinkPrice);
         if (drinkSelectedDisplay) drinkSelectedDisplay.textContent = chosenDrink?.value
-            ? `With ${chosenDrink.dataset.beverageName} (separate cart item)` : 'No drink selected';
+            ? `With ${chosenDrink.dataset.beverageName} (with meal)` : 'No drink selected';
 
         if (extrasDisplay) extrasDisplay.textContent = formatPrice.format(extrasPrice);
         if (unitDisplay) unitDisplay.textContent = formatPrice.format(unitPrice);

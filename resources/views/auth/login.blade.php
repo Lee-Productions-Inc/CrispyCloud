@@ -18,9 +18,8 @@
             <span><strong>CHICK'S POPS</strong><small>CRISPYCLOUD</small></span>
         </a>
         <div class="cca-brand-message">
-            <p class="cca-eyebrow">FRESHLY MADE. EASY TO ORDER.</p>
             <h2>Craving something <em>crispy?</em></h2>
-            <p>Explore the menu, choose your extras, and keep all your orders in one place.</p>
+            <p>Order your favorites online.</p>
         </div>
         <div class="cca-brand-footer">The easy way to order your favorites.</div>
     </aside>
@@ -34,9 +33,7 @@
                 <strong>CHICK'S POPS</strong><small>CRISPYCLOUD</small>
             </a>
             <div class="cca-form-heading">
-                <p class="cca-kicker">WELCOME BACK</p>
-                <h1 id="cca-title">Sign in to your account</h1>
-                <p>Enter your email and password to continue.</p>
+                <h1 id="cca-title">Sign in</h1>
             </div>
 
             @if(session('status'))

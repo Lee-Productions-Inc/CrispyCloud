@@ -4,7 +4,7 @@
     $ordersActive = request()->routeIs('customer.orders.*');
     $cartActive = request()->routeIs('customer.cart.*', 'customer.checkout.*');
     $accountActive = request()->routeIs('customer.profile.*', 'customer.addresses.*');
-    $cartCount = collect(session('crispycloud_cart', []))->sum(fn ($line) => (int) ($line['quantity'] ?? 0));
+    $cartCount = \App\Support\CustomerItemCount::cart(session('crispycloud_cart', []));
     $logoFile = is_file(public_path('images/Chicks_Pops_Logo.png'))
         ? 'images/Chicks_Pops_Logo.png'
         : (is_file(public_path('images/logo.png')) ? 'images/logo.png' : null);
@@ -32,7 +32,7 @@
             <a class="ccn-cart-action {{ $cartActive ? 'ccn-active' : '' }} inline-flex items-center" href="{{ route('customer.cart.index') }}" @if($cartActive) aria-current="page" @endif>
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.5 12h-11L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
                 <span>Cart</span>
-                @if($cartCount > 0)<span class="ccn-cart-count" aria-label="{{ $cartCount }} items">{{ $cartCount > 99 ? '99+' : $cartCount }}</span>@endif
+                @if($cartCount > 0)<span class="ccn-cart-count" aria-label="{{ $cartCount }} {{ $cartCount === 1 ? 'item' : 'items' }}">{{ $cartCount > 99 ? '99+' : $cartCount }}</span>@endif
             </a>
             @if($customerLoggedIn)
                 <details class="ccn-account-dropdown">

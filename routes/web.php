@@ -30,7 +30,6 @@ use App\Http\Controllers\Admin\OrderManagementController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\RecipeManagementController;
 use App\Http\Controllers\Admin\SalesReportController;
-use App\Http\Controllers\Admin\BusinessExpenseController;
 use App\Http\Controllers\Admin\WalkInPosController;
 use App\Http\Controllers\Admin\InventoryFulfillmentAuditController;
 
@@ -142,6 +141,9 @@ Route::middleware('auth:admin')
             [OrderManagementController::class, 'updateStatus']
         )->whereNumber('order')->name('orders.status');
 
+        Route::patch('/orders/{order}/cancellation', [\App\Http\Controllers\Admin\OrderCancellationReviewController::class, 'update'])
+            ->whereNumber('order')->name('orders.cancellation.update');
+
         // ADMIN PAYMENT VERIFICATION
         Route::patch(
             '/orders/{order}/payment/paid',
@@ -185,12 +187,7 @@ Route::middleware('auth:admin')
         Route::redirect('/business-capital', '/admin/sales-reports')->name('investments.index');
         Route::redirect('/product-investments', '/admin/sales-reports');
 
-        // SALES REPORTS / MANUALLY RECORDED EXPENSES
-        Route::post('/sales-reports/expenses', [BusinessExpenseController::class, 'store'])
-            ->name('reports.expenses.store');
-        Route::post('/sales-reports/expenses/{expense}/void', [BusinessExpenseController::class, 'void'])
-            ->whereNumber('expense')->name('reports.expenses.void');
-
+        // SALES REPORTS
         Route::get('/sales-reports', [SalesReportController::class, 'index'])
             ->name('reports.index');
 
@@ -256,6 +253,11 @@ Route::post('/customer/cart/checkout-selection', [CartController::class, 'select
 Route::post('/customer/products/{product}/cart', [CartController::class, 'store'])
     ->name('customer.cart.store');
 
+Route::get('/customer/cart/{line}/edit', [CustomizationController::class, 'edit'])
+    ->name('customer.cart.edit');
+Route::patch('/customer/cart/{line}/customization', [CartController::class, 'replace'])
+    ->name('customer.cart.replace');
+
 Route::patch('/customer/cart/{line}', [CartController::class, 'update'])
     ->name('customer.cart.update');
 
@@ -307,7 +309,7 @@ Route::middleware('auth:web')->group(function () {
         ->whereNumber('order')
         ->name('customer.orders.reorder');
 
-    // Only the order's customer may cancel an unpaid, still-Preparing delivery order.
+    // The order owner may cancel unpaid COD or request cancellation of paid GCash.
     Route::patch('/customer/orders/{order}/cancel', [OrderCancellationController::class, 'cancel'])
         ->whereNumber('order')
         ->name('customer.orders.cancel');

@@ -10,11 +10,12 @@
 
 <section class="a-panel" aria-label="Order management">
     <nav class="a-filters" aria-label="Filter orders by status">
-        @foreach(['all' => 'All Orders', 'Preparing' => 'Preparing', 'Delivered' => 'Delivered', 'Cancelled' => 'Cancelled'] as $code => $label)
+        @foreach(['all' => 'All Orders', 'cancellation' => 'Cancellation requests', 'Preparing' => 'Preparing', 'Delivered' => 'Delivered', 'Cancelled' => 'Cancelled'] as $code => $label)
             <a href="{{ route('admin.orders.index', array_filter(['status' => $code === 'all' ? null : $code, 'payment' => $paymentFilter === 'all' ? null : $paymentFilter, 'q' => $search !== '' ? $search : null])) }}"
                class="{{ $filter === $code ? 'active' : '' }}" {{ $filter === $code ? 'aria-current=page' : '' }}>{{ $label }}</a>
         @endforeach
     </nav>
+    <p class="cc-queue-note">Cancellation requests first, then waiting orders</p>
     <form class="a-om-search" method="GET" action="{{ route('admin.orders.index') }}" role="search">
         @if($filter !== 'all')<input type="hidden" name="status" value="{{ $filter }}">@endif
         <div class="a-om-field">
@@ -41,7 +42,7 @@
     @endif
 
     @if ($orders->isEmpty())
-        <div class="a-empty"><span aria-hidden="true">▤</span><strong>No matching orders</strong><p>Try another filter or search.</p></div>
+        <div class="a-empty"><span aria-hidden="true">▤</span><strong>No matching orders</strong><p>Try another search or filter.</p></div>
     @else
         <div class="a-table-wrap">
             <table class="a-table a-om-table">
@@ -49,12 +50,12 @@
                 <tbody>
                 @foreach($orders as $order)
                     @php $tone = strtolower(str_replace(' ', '-', $order->order_status)); @endphp
-                    <tr>
+                    <tr @class(['cc-queue-active' => $order->order_status === 'Preparing'])>
                         <td><strong>#CP-{{ $order->order_id }}</strong><small>{{ $order->order_date?->format('M d, Y · h:i A') }}</small></td>
                         <td><strong>{{ $order->customer?->full_name ?? 'Unavailable' }}</strong><small>{{ $order->customer?->email }}</small></td>
                         <td>{{ $order->items->sum('quantity') }}</td>
                         <td><strong>₱{{ number_format((float) $order->total_amount, 2) }}</strong></td>
-                        <td><span class="a-status status-{{ $tone }}">{{ $order->order_status }}</span></td>
+                        <td><span class="a-status status-{{ $tone }}">{{ $order->order_status }}</span>@if($order->hasPendingCancellation())<small class="font-semibold text-amber-800">Cancellation requested</small>@elseif($order->cancellation_request_status === 'Declined')<small>Cancellation declined</small>@elseif($order->cancellation_request_status === 'Approved')<small>Customer cancellation</small>@endif</td>
                         <td><span class="a-om-payment {{ $order->payment?->payment_status === 'Paid' ? 'is-paid' : 'is-pending' }}">{{ $order->payment?->payment_status ?? 'Not recorded' }}</span><small>{{ $order->payment?->payment_method }}</small></td>
                         <td class="a-os-action-cell">
                             <a class="a-os-view" href="{{ route('admin.orders.show', $order->order_id) }}" aria-label="View details for order {{ $order->order_id }}">View</a>

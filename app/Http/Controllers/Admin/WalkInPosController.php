@@ -68,7 +68,7 @@ class WalkInPosController extends Controller
             'token' => (string) \Illuminate\Support\Str::uuid(),
             'recent' => Order::query()->where('order_type', 'Walk-in')
                 ->with(['payment', 'items'])
-                ->latest('order_id')->limit(5)->get(),
+                ->prioritizePreparing()->limit(5)->get(),
         ]);
     }
 
@@ -261,7 +261,7 @@ class WalkInPosController extends Controller
         $orders = Order::query()->where('order_type', 'Walk-in')
             ->with(['payment', 'items'])
             ->when($status !== 'all', fn ($q) => $q->where('order_status', $status))
-            ->latest('order_id')->paginate(15)->withQueryString();
+            ->prioritizePreparing()->paginate(15)->withQueryString();
         return view('admin.pos.history', compact('orders', 'status'));
     }
 

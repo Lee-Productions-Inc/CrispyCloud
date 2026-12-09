@@ -6,7 +6,7 @@
 @endphp
 @section('title', $editing ? 'Edit Product' : 'Add Product')
 @section('content')
-<div class="a-page-head ap-heading"><div><h1>{{ $editing ? 'Edit product' : 'Add a new product' }}</h1></div><a class="a-btn-secondary" href="{{ route('admin.products.index') }}">← All products</a></div>
+<div class="a-page-head ap-heading"><div><h1>{{ $editing ? 'Edit product' : 'Add product' }}</h1></div><a class="a-btn-secondary" href="{{ route('admin.products.index') }}">← All products</a></div>
 @if($errors->any())
 <div class="ap-errors" role="alert"><strong>Please review the following:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
 @endif
@@ -26,7 +26,7 @@
             </div>
         </section>
         <section class="a-panel ap-panel-group" id="ap-food-customizations">
-            <h2>Customization options · food only</h2><p class="ap-helper">Food extras and removals are available for meals only.</p>
+            <h2>Customization options · food only</h2>
             <div class="ap-check-grid">
                 @forelse($addons as $addon)
                     <label class="ap-check-option"><input type="checkbox" name="add_ons[]" value="{{ $addon->addon_id }}" @checked(in_array((int)$addon->addon_id, $selected, true))><span><strong>{{ $addon->name }}</strong><small>₱{{ number_format((float)$addon->price, 2) }} · {{ $addon->is_available ? 'Available' : 'Hidden in customer menu' }}</small></span></label>
@@ -34,7 +34,7 @@
                     <p class="ap-helper">No extras yet. <a href="{{ route('admin.catalog.index') }}">Create extras</a>, then return here.</p>
                 @endforelse
             </div>
-            <div class="ap-field"><label for="p-components">Removable ingredients or components</label><textarea id="p-components" name="removable_components" rows="5" placeholder="Rice&#10;Gravy&#10;Sauce">{{ old('removable_components', $componentNames) }}</textarea><small class="ap-helper">One per line. Include “Sauce” to enable sauce selection. Changes apply to new orders.</small></div>
+            <div class="ap-field"><label for="p-components">Removable ingredients</label><textarea id="p-components" name="removable_components" rows="5" placeholder="Rice&#10;Gravy&#10;Sauce">{{ old('removable_components', $componentNames) }}</textarea><small class="ap-helper">One per line. Include “Sauce” to enable sauce selection. Changes apply to new orders.</small></div>
         </section>
         <div class="a-soft-note" id="ap-drink-note" hidden>Food extras and removals are disabled for beverages.</div>
     </div>
@@ -43,7 +43,7 @@
             <div class="ap-image-preview">@if($image && is_file(public_path($image)))<img src="{{ asset($image) }}" alt="Current photo for {{ $product->name }}">@else<span aria-hidden="true">🍗</span><small>No photo yet</small>@endif</div>
             <div class="ap-field"><label for="p-image">Upload photo</label><input type="file" id="p-image" name="image" accept=".png,.jpg,.jpeg,image/png,image/jpeg" ><small class="ap-helper">PNG or JPEG, up to 4 MB.</small></div>
         </section>
-        <section class="a-panel ap-panel-group"><h2>Customer visibility</h2><input type="hidden" name="is_available" value="0"><label class="ap-check-option"><input type="checkbox" name="is_available" value="1" @checked(old('is_available', $editing ? $product->is_available : true))><span><strong>Show on customer menu</strong><small>Hiding does not affect existing orders.</small></span></label>
+        <section class="a-panel ap-panel-group"><h2>Availability</h2><input type="hidden" name="is_available" value="0"><label class="ap-check-option"><input type="checkbox" name="is_available" value="1" @checked(old('is_available', $editing ? $product->is_available : true))><span><strong>Show on customer menu</strong><small>Hiding does not affect existing orders.</small></span></label>
             <div class="ap-submit"><button class="ap-primary" type="submit">{{ $editing ? 'Save changes' : 'Create product' }}</button><a class="ap-clear" href="{{ route('admin.products.index') }}">Cancel</a></div>
         </section>
     </aside>

@@ -5,7 +5,7 @@
     $isPaid = $order->payment?->payment_status === 'Paid';
     $isCod = $order->payment?->payment_method === 'COD';
     $canMarkPaid = $order->payment && !$isPaid && $order->payment->payment_status === 'Pending'
-        && $order->order_status !== 'Cancelled' && (!$isCod || $order->order_status === 'Delivered');
+        && !$order->hasPendingCancellation() && $order->order_status !== 'Cancelled' && (!$isCod || $order->order_status === 'Delivered');
 @endphp
 
 <div class="a-page-head a-om-head">
@@ -31,7 +31,30 @@
 
 <div class="a-detail-grid a-om-grid">
     <div class="a-detail-stack">
-        @if(!in_array($order->order_status, ['Delivered', 'Cancelled'], true))
+        @if($order->cancellation_request_status)
+        <section class="a-panel a-om-status-panel" aria-labelledby="cancellation-title">
+            <div class="a-panel-header"><h2 id="cancellation-title">{{ $order->hasPendingCancellation() ? 'Cancellation requested' : 'Cancellation record' }}</h2></div>
+            <dl class="a-description">
+                <div><dt>Decision</dt><dd>{{ $order->cancellation_request_status === 'Approved' && $isCod ? 'Cancelled by customer' : $order->cancellation_request_status }}</dd></div>
+                <div><dt>Customer reason</dt><dd class="break-words">{{ $order->cancellation_reason }}</dd></div>
+                <div><dt>Requested</dt><dd>{{ $order->cancellation_requested_at?->format('M d, Y · h:i A') ?? '—' }}</dd></div>
+                @if($order->cancellation_resolved_at)<div><dt>Resolved</dt><dd>{{ $order->cancellation_resolved_at->format('M d, Y · h:i A') }}</dd></div>@endif
+            </dl>
+            @if($order->hasPendingCancellation())
+                <p class="a-om-info">Resolve before fulfillment. Approval does not issue a refund.</p>
+                <form method="POST" action="{{ route('admin.orders.cancellation.update', $order->order_id) }}" class="a-om-form">
+                    @csrf @method('PATCH')
+                    <div class="flex flex-wrap gap-2">
+                        <button class="a-om-button a-om-button--primary" name="decision" value="Approved" type="submit">Approve cancellation</button>
+                        <button class="a-btn-secondary" name="decision" value="Declined" type="submit">Decline request</button>
+                    </div>
+                </form>
+            @elseif(!$isCod && $order->cancellation_request_status === 'Approved')
+                <p class="a-om-hint">Refunds are handled externally; none is confirmed here.</p>
+            @endif
+        </section>
+        @endif
+        @if(!$order->hasPendingCancellation() && !in_array($order->order_status, ['Delivered', 'Cancelled'], true))
         <section class="a-panel a-om-status-panel">
             <div class="a-panel-header"><h2>Update order status</h2></div>
             @include('admin.orders.partials.status-form', ['order' => $order, 'context' => 'show'])

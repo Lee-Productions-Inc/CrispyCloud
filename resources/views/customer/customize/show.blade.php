@@ -1,6 +1,6 @@
 @extends('layouts.customer')
 
-@section('title', 'Customize ' . $product->name . ' | Chick\'s Pops')
+@section('title', (($editingLine ?? null) ? 'Edit ' : 'Customize ') . $product->name . ' | Chick\'s Pops')
 @section('body_class', 'cc-product-page')
 
 @section('page_assets')
@@ -13,16 +13,22 @@
     $imageAvailable = is_file(public_path($imagePath));
     $saucePolicy = \App\Support\ChicksPopsSauces::policy($product->name);
     $hasSauceSelection = $saucePolicy['kind'] !== 'none';
-    $selectedSauces = (array) old('sauce_choices', []);
+    $editingLine = $editingLine ?? null;
+    $entry = $entry ?? [];
+    $editingDrink = $editingDrink ?? null;
+    $hasOldInput = session()->hasOldInput();
+    $storedSauces = $saucePolicy['kind'] === 'choose' && !empty($entry['sauce_choice']) ? explode(', ', $entry['sauce_choice']) : [];
+    $selectedSauces = (array) old('sauce_choices', $hasOldInput ? [] : $storedSauces);
     // Extra quantities are per individual meal. 0 means not selected.
-    $selectedAddons = (array) old('add_ons', []);
-    $selectedRemovals = array_map('intval', (array) old('remove_components', []));
-    $initialQty = max(1, min(20, (int) old('quantity', 1)));
+    $selectedAddons = (array) old('add_ons', $hasOldInput ? [] : collect($entry['add_ons'] ?? [])->mapWithKeys(fn ($addon) => [$addon['addon_id'] => $addon['quantity'] ?? 1])->all());
+    $selectedRemovals = array_map('intval', (array) old('remove_components', $hasOldInput ? [] : array_column($entry['removals'] ?? [], 'component_id')));
+    $initialQty = max(1, min(20, (int) old('quantity', $entry['quantity'] ?? 1)));
     $initialExtras = $product->addOns->sum(fn ($addon) =>
         (float) $addon->price * max(0, min(10, (int) ($selectedAddons[$addon->addon_id] ?? 0)))
     );
     $initialUnit = (float) $product->base_price + $initialExtras;
-$selectedDrink = $isBeverage ? null : $beverages->firstWhere('product_id', (int) old('beverage_id', 0));
+$drinkId = (int) old('beverage_id', $hasOldInput ? 0 : ($editingDrink['product_id'] ?? 0));
+$selectedDrink = $isBeverage ? null : $beverages->firstWhere('product_id', $drinkId);
 $drinkPrice = $selectedDrink ? (float) $selectedDrink->base_price : 0;
 $initialTotal = ($initialUnit + $drinkPrice) * $initialQty;
 @endphp
@@ -31,9 +37,9 @@ $initialTotal = ($initialUnit + $drinkPrice) * $initialQty;
 <main id="main-content" class="ccx-main" data-customizer data-base-price="{{ $product->base_price }}">
     <div class="ccx-container"> 
         <nav class="ccx-breadcrumb" aria-label="Breadcrumb">
-            <a href="{{ route('customer.menu') }}">Menu</a>
+            <a href="{{ $editingLine ? route('customer.cart.index') : route('customer.menu') }}">{{ $editingLine ? 'Cart' : 'Menu' }}</a>
             <span aria-hidden="true">/</span>
-            <span aria-current="page">Customize your order</span>
+            <span aria-current="page">{{ $editingLine ? 'Edit item' : 'Customize your order' }}</span>
         </nav>
 
         @if($errors->any())
@@ -47,8 +53,15 @@ $initialTotal = ($initialUnit + $drinkPrice) * $initialQty;
             </div>
         @endif
 
-        <form class="ccx-form" method="POST" action="{{ route('customer.cart.store', $product->product_id) }}">
+        <form class="ccx-form" method="POST" action="{{ $editingLine ? route('customer.cart.replace', $editingLine) : route('customer.cart.store', $product->product_id) }}">
             @csrf
+            @if($editingLine) @method('PATCH') @endif
+            @if($editingLine && (array_diff(array_column($entry['add_ons'] ?? [], 'addon_id'), $product->addOns->pluck('addon_id')->all()) || array_diff(array_column($entry['removals'] ?? [], 'component_id'), $product->components->pluck('component_id')->all())))
+                <p class="ccx-form-errors" role="alert">Some previous options are no longer available. Review the available choices before saving.</p>
+            @endif
+            @if($editingLine && $editingDrink && !$beverages->contains('product_id', $editingDrink['product_id']))
+                <p class="ccx-form-errors" role="alert">The previous drink is unavailable. Choose another drink or save without one.</p>
+            @endif
 
             <section class="ccx-intro" aria-labelledby="ccx-product-name">
                 <div class="ccx-photo-wrap">
@@ -65,24 +78,20 @@ $initialTotal = ($initialUnit + $drinkPrice) * $initialQty;
                 </div>
 
                 <div class="ccx-intro-copy">
-                    <span class="ccx-eyebrow">MADE JUST FOR YOU</span>
                     <h1 id="ccx-product-name">{{ $product->name }}</h1>
-                    <p class="ccx-intro-description">{{ $product->description ?: 'Freshly prepared and ready to make your own.' }}</p>
+                    @if(filled($product->description))<p class="ccx-intro-description">{{ $product->description }}</p>@endif
                     <div class="ccx-intro-price">
                         <span>Starting at</span>
                         <strong>₱{{ number_format((float) $product->base_price, 2) }}</strong>
                     </div>
-                    <p class="ccx-intro-guidance">{{ $isBeverage ? 'Beverages are priced and added separately from food extras.' : 'Choose your preferences below, then review your total before adding to cart.' }}</p>
                 </div>
             </section>
 
             <div class="ccx-section-heading">
                 <div>
-                    <span class="ccx-eyebrow">YOUR PREFERENCES</span>
-                    <h2>{{ $isBeverage ? 'Choose your drink.' : 'Make it your way.' }}</h2>
-                    <p>{{ $isBeverage ? 'Review your beverage quantity and add it to your basket.' : 'Choose only what you like. Optional choices can be left blank.' }}</p>
+                    <h2>{{ $isBeverage ? 'Drink options' : 'Customize meal' }}</h2>
                 </div>
-                <a href="{{ route('customer.menu') }}" class="ccx-continue-link">← Back to menu</a>
+                <a href="{{ $editingLine ? route('customer.cart.index') : route('customer.menu') }}" class="ccx-continue-link">{{ $editingLine ? '← Back to cart' : '← Back to menu' }}</a>
             </div>
 
             <div class="ccx-content-grid">
@@ -91,7 +100,7 @@ $initialTotal = ($initialUnit + $drinkPrice) * $initialQty;
                     @if($saucePolicy['kind'] === 'choose')
                         <fieldset class="ccx-choice-panel" data-sauce-limit="{{ $saucePolicy['limit'] }}">
                             <legend class="ccx-panel-legend"><span class="ccx-step">01</span> Choose your sauce <span class="ccx-optional">Up to {{ $saucePolicy['limit'] }} included</span></legend>
-                            <p class="ccx-panel-help">Choose one or two flavors included in this meal. No extra charge.</p>
+                            <p class="ccx-panel-help">Included in the meal price.</p>
                             <div class="ccx-choice-list" id="cc-sauce-options">
                                 @foreach(\App\Support\ChicksPopsSauces::FLAVORS as $sauce)
                                     <label class="ccx-select-option">
@@ -105,13 +114,13 @@ $initialTotal = ($initialUnit + $drinkPrice) * $initialQty;
                     @elseif($saucePolicy['kind'] === 'fixed')
                         <section class="ccx-choice-panel" aria-label="Included meal flavor">
                             <h3 class="ccx-panel-heading"><span class="ccx-step">01</span> Included flavor</h3>
-                            <p class="ccx-panel-help"><strong>{{ $saucePolicy['fixed'] }}</strong> is already included in this meal's price.</p>
+                            <p class="ccx-panel-help"><strong>{{ $saucePolicy['fixed'] }}</strong> is included.</p>
                         </section>
                     @endif
 
                     <fieldset class="ccx-choice-panel">
                         <legend class="ccx-panel-legend"><span class="ccx-step">{{ $hasSauceSelection ? '02' : '01' }}</span> Add extras <span class="ccx-optional">Optional</span></legend>
-                        <p class="ccx-panel-help">Use − and + to choose extras <strong>per meal</strong> (0–10 each).</p>
+                        <p class="ccx-panel-help">Up to 10 of each extra per meal.</p>
                         <div class="ccx-choice-list">
                             @forelse($product->addOns as $addon)
                                 <div class="ccx-select-option ccx-extra-row">
@@ -138,7 +147,7 @@ $initialTotal = ($initialUnit + $drinkPrice) * $initialQty;
 
                     <fieldset class="ccx-choice-panel">
                         <legend class="ccx-panel-legend"><span class="ccx-step">{{ $hasSauceSelection ? '03' : '02' }}</span> Remove ingredients <span class="ccx-optional">Optional</span></legend>
-                        <p class="ccx-panel-help">Don't want something in your order? Select it to leave it out.</p>
+                        <p class="ccx-panel-help">Select ingredients to leave out.</p>
                         <div class="ccx-choice-list">
                             @forelse($product->components as $component)
                                 @php $isSauce = str_contains(strtolower($component->component_name), 'sauce'); @endphp
@@ -154,11 +163,11 @@ $initialTotal = ($initialUnit + $drinkPrice) * $initialQty;
                     </fieldset>
 
                     <fieldset class="ccx-choice-panel ccx-drink-panel" aria-describedby="ccx-drink-help">
-                        <legend class="ccx-panel-legend"><span class="ccx-step">{{ $hasSauceSelection ? '04' : '03' }}</span> 🥤 Complete your meal <span class="ccx-optional">Optional</span></legend>
-                        <p class="ccx-panel-help" id="ccx-drink-help">A drink is a separate item, not a food extra. If selected, we'll add one drink for each meal in this selection.</p>
+                        <legend class="ccx-panel-legend"><span class="ccx-step">{{ $hasSauceSelection ? '04' : '03' }}</span> Add a drink <span class="ccx-optional">Optional</span></legend>
+                        <p class="ccx-panel-help" id="ccx-drink-help">One drink per meal.</p>
                         <div class="ccx-choice-list ccx-drink-options">
                             <label class="ccx-select-option">
-                                <input type="radio" name="beverage_id" value="" data-beverage-price="0" data-beverage-name="No drink" @checked(!old('beverage_id'))>
+                                <input type="radio" name="beverage_id" value="" data-beverage-price="0" data-beverage-name="No drink" @checked(!$selectedDrink)>
                                 <span class="ccx-choice-name">No drink</span>
                                 <span class="ccx-choice-extra">Optional</span>
                             </label>
@@ -167,14 +176,14 @@ $initialTotal = ($initialUnit + $drinkPrice) * $initialQty;
                                     <input type="radio" name="beverage_id" value="{{ $drink->product_id }}"
                                         data-beverage-price="{{ $drink->base_price }}"
                                         data-beverage-name="{{ $drink->name }}"
-                                        @checked((int) old('beverage_id', 0) === (int) $drink->product_id)>
+                                        @checked($selectedDrink && (int) $selectedDrink->product_id === (int) $drink->product_id)>
                                     <span class="ccx-choice-name">{{ $drink->name }}</span>
                                     <strong class="ccx-choice-price">+₱{{ number_format((float) $drink->base_price, 2) }} / meal</strong>
                                 </label>
                             @endforeach
                         </div>
                         @if($beverages->isEmpty())
-                            <p class="ccx-context-hint">No drinks currently available. You can still order food by itself.</p>
+                            <p class="ccx-context-hint">No drinks available.</p>
                         @endif
                         <a class="ccx-drink-browse" href="{{ route('customer.menu', ['section' => 'beverages']) }}#browse-menu">Browse the full beverages menu →</a>
                     </fieldset>
@@ -182,9 +191,8 @@ $initialTotal = ($initialUnit + $drinkPrice) * $initialQty;
 
                     <section class="ccx-choice-panel" aria-labelledby="ccx-notes-label">
                         <h3 class="ccx-panel-heading" id="ccx-notes-label"><span class="ccx-step">{{ $isBeverage ? '01' : ($hasSauceSelection ? '05' : '04') }}</span> Special instructions <span class="ccx-optional">Optional</span></h3>
-                        <p class="ccx-panel-help">Tell us any preparation preferences. We'll pass the note along with your order.</p>
                         <label for="ccx-notes" class="ccx-visually-hidden">Special instructions</label>
-                        <textarea class="ccx-notes" id="ccx-notes" name="item_notes" maxlength="500" rows="3" placeholder="Example: Extra crispy, sauce on the side...">{{ old('item_notes') }}</textarea>
+                        <textarea class="ccx-notes" id="ccx-notes" name="item_notes" maxlength="500" rows="3" placeholder="Example: Extra crispy, sauce on the side...">{{ old('item_notes', $entry['item_notes'] ?? '') }}</textarea>
                         <p class="ccx-context-hint">Maximum 500 characters.</p>
                     </section>
                 </div>
@@ -192,9 +200,7 @@ $initialTotal = ($initialUnit + $drinkPrice) * $initialQty;
                 <aside class="ccx-summary-column" aria-label="Your order summary">
                     <div class="ccx-summary-card">
                         <div class="ccx-summary-heading">
-                            <span class="ccx-eyebrow">REVIEW YOUR SELECTION</span>
                             <h2>Your order</h2>
-                            <p>Review the price and quantity before adding to cart.</p>
                         </div>
 
                         <div class="ccx-order-name">{{ $product->name }}</div>
@@ -218,7 +224,7 @@ $initialTotal = ($initialUnit + $drinkPrice) * $initialQty;
                         <div class="ccx-summary-divider"></div>
                         <div class="ccx-unit-total"><span>{{ $isBeverage ? 'Item price' : 'Meal price' }}</span><strong id="ccx-unit-price">₱{{ number_format($initialUnit, 2) }}</strong></div>
                         @unless($isBeverage)
-                            <p class="ccx-drink-summary" id="ccx-drink-selected" aria-live="polite">{{ $selectedDrink ? 'With ' . $selectedDrink->name . ' (separate cart item)' : 'No drink selected' }}</p>
+                            <p class="ccx-drink-summary" id="ccx-drink-selected" aria-live="polite">{{ $selectedDrink ? 'With ' . $selectedDrink->name . ' (with meal)' : 'No drink selected' }}</p>
                         @endunless
 
                         <div class="ccx-quantity-block">
@@ -228,12 +234,12 @@ $initialTotal = ($initialUnit + $drinkPrice) * $initialQty;
                                 <input id="item-quantity" type="number" name="quantity" min="1" max="20" step="1" readonly value="{{ $initialQty }}" required inputmode="numeric" aria-describedby="ccx-qty-hint">
                                 <button type="button" data-quantity-step="1" aria-label="Increase quantity">+</button>
                             </div>
-                            <small id="ccx-qty-hint">1–20 items per selection. For different flavors, add each meal separately.</small>
+                            <small id="ccx-qty-hint">1–20 items. Add different customizations separately.</small>
                         </div>
 
                         <div class="ccx-final-total" aria-live="polite"><span>Total</span><strong id="item-total">₱{{ number_format($initialTotal, 2) }}</strong></div>
-                        <button type="submit" class="ccx-add-to-cart">Add to cart <span aria-hidden="true">→</span><span class="ccx-visually-hidden">for <span id="cart-button-total">₱{{ number_format($initialTotal, 2) }}</span></span></button>
-                        <p class="ccx-summary-notice">You can review your basket before checkout. Adding to cart does not place an order.</p>
+                        <button type="submit" class="ccx-add-to-cart">{{ $editingLine ? 'Save changes' : 'Add to cart' }} <span aria-hidden="true">→</span><span class="ccx-visually-hidden">for <span id="cart-button-total">₱{{ number_format($initialTotal, 2) }}</span></span></button>
+                        <p class="ccx-summary-notice">{{ $editingLine ? 'Updates this cart item.' : 'Review items before checkout.' }}</p>
                     </div>
                 </aside>
             </div>

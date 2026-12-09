@@ -41,6 +41,9 @@ class OrderReorderController extends Controller
         }
 
         $newLines = [];
+        $groups = [];
+        $legacyFood = false;
+        $legacyDrink = false;
         foreach ($previousOrder->items as $orderItem) {
             $product = $orderItem->product;
             if (!$product || !$product->is_available) {
@@ -116,7 +119,16 @@ class OrderReorderController extends Controller
             $extraPrice = array_sum(array_map(
                 fn (array $addon) => $addon['price_cents'] * $addon['quantity'], $addons
             ));
-            $newLines[(string) Str::uuid()] = [
+            $lineId = (string) Str::uuid();
+            $groupKey = $orderItem->meal_group_key;
+            if ($groupKey) {
+                $groups[$groupKey][$isBeverage ? 'drinks' : 'meals'][] = $lineId;
+            } elseif ($isBeverage) {
+                $legacyDrink = true;
+            } else {
+                $legacyFood = true;
+            }
+            $newLines[$lineId] = [
                 'product_id' => (int) $product->product_id,
                 'name' => $product->name,
                 'quantity' => $quantity,
@@ -129,12 +141,22 @@ class OrderReorderController extends Controller
             ];
         }
 
+        foreach ($groups as $group) {
+            $meals = $group['meals'] ?? [];
+            $drinks = $group['drinks'] ?? [];
+            if (count($meals) !== 1 || count($drinks) !== 1 || $newLines[$meals[0]]['quantity'] !== $newLines[$drinks[0]]['quantity']) {
+                return back()->with('reorder_error', 'A previous meal and drink combination needs review. Please customize it again.');
+            }
+            $newLines[$drinks[0]]['meal_line_id'] = $meals[0];
+        }
+
         // Commit to the session only after every previous item has passed validation.
         $request->session()->put(self::CART_KEY, array_merge($cart, $newLines));
         $request->session()->forget(self::SELECTION_KEY);
 
         return redirect()->route('customer.cart.index')
-            ->with('success', 'Order added to your cart. Review current prices and select items to checkout.');
+            ->with('success', 'Order added to your cart. Review current prices and select items to checkout.' .
+                ($legacyFood && $legacyDrink ? ' Some drinks are separate items. Edit a meal to choose a drink, and remove any duplicate standalone drink.' : ''));
     }
 
     private static function toCents(string|float|int $amount): int

@@ -18,9 +18,8 @@
             <span><strong>CHICK'S POPS</strong><small>CRISPYCLOUD</small></span>
         </a>
         <div class="cca-brand-message">
-            <p class="cca-eyebrow">ONE ACCOUNT. EASY ORDERING.</p>
             <h2>All your favorites, <em>one place.</em></h2>
-            <p>Create an account to save delivery addresses, customize your food, and review your order history.</p>
+            <p>Save addresses and track orders.</p>
         </div>
         <div class="cca-brand-footer">Get your next order started in a few steps.</div>
     </aside>
@@ -34,9 +33,7 @@
                 <strong>CHICK'S POPS</strong><small>CRISPYCLOUD</small>
             </a>
             <div class="cca-form-heading cca-register-heading">
-                <p class="cca-kicker">JOIN CHICK'S POPS</p>
-                <h1 id="cca-title">Create your account</h1>
-                <p>Fill in the details below to get started.</p>
+                <h1 id="cca-title">Create account</h1>
             </div>
 
             @if($errors->any())

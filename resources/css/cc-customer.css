@@ -1,6 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap');
 /* CrispyCloud Step 42 — Tailwind CSS v4, compiled by Vite. */
-@import "tailwindcss";
+@import 'tailwindcss';
 @source "../views";
 @source "../js";
 
@@ -9,8 +9,8 @@
     --color-chicks-darkred: #a50f27;
     --color-chicks-cream: #fff5ec;
     --color-chicks-ink: #263044;
-    --font-chicks-display: "Fredoka", "Baloo 2", sans-serif;
-    --font-chicks-body: "Quicksand", "Poppins", sans-serif;
+    --font-chicks-display: 'Fredoka', 'Baloo 2', sans-serif;
+    --font-chicks-body: 'Quicksand', 'Poppins', sans-serif;
 }
 
 /* Legacy-specific visual effects and responsive states remain component CSS
@@ -36,7 +36,7 @@
 }
 
 body {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     color: var(--dark-text);
     background: var(--white);
 }
@@ -79,7 +79,7 @@ input {
 }
 
 .auth-brand-name {
-    font-family: "Baloo 2", sans-serif;
+    font-family: 'Baloo 2', sans-serif;
     @apply text-[38px];
     @apply font-extrabold;
     line-height: 1;
@@ -101,7 +101,7 @@ input {
 }
 
 .auth-heading h1 {
-    font-family: "Baloo 2", sans-serif;
+    font-family: 'Baloo 2', sans-serif;
     @apply text-[27px];
     @apply font-extrabold;
     color: var(--dark-text);
@@ -228,7 +228,7 @@ input {
     @apply rounded-[15px];
     background: var(--primary-red);
     color: white;
-    font-family: "Baloo 2", sans-serif;
+    font-family: 'Baloo 2', sans-serif;
     @apply text-[20px];
     @apply font-extrabold;
     @apply cursor-pointer;
@@ -263,7 +263,7 @@ input {
 
 .divider::before,
 .divider::after {
-    content: "";
+    content: '';
     @apply h-[2px];
     @apply flex-1;
     background: var(--border);
@@ -337,7 +337,7 @@ input {
     @apply min-h-screen;
     background: #fff8f1;
     padding: 48px 20px;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
 }
 
 .customize-card {
@@ -529,7 +529,7 @@ input {
     background: var(--ccn-bg);
     border-bottom: 1px solid var(--ccn-line);
     box-shadow: 0 2px 12px rgba(34, 34, 34, 0.035);
-    font-family: "Quicksand", sans-serif;
+    font-family: 'Quicksand', sans-serif;
 }
 
 .ccn-header-inner {
@@ -568,7 +568,7 @@ input {
     @apply text-[#fff];
     background: var(--ccn-red);
     font:
-        700 15px "Fredoka",
+        700 15px 'Fredoka',
         sans-serif;
 }
 
@@ -582,7 +582,7 @@ input {
     @apply whitespace-nowrap;
     letter-spacing: -0.3px;
     font:
-        700 19px/1 "Fredoka",
+        700 19px/1 'Fredoka',
         sans-serif;
 }
 
@@ -667,7 +667,7 @@ input {
     background: var(--ccn-red);
     color: white;
     font:
-        700 11px "Quicksand",
+        700 11px 'Quicksand',
         sans-serif;
 }
 
@@ -722,7 +722,7 @@ input {
     background: transparent;
     color: var(--ccn-ink);
     font:
-        700 13px "Quicksand",
+        700 13px 'Quicksand',
         sans-serif;
     @apply cursor-pointer;
 }
@@ -747,7 +747,7 @@ input {
     @apply text-[#fff];
     background: var(--ccn-red);
     font:
-        700 13px "Quicksand",
+        700 13px 'Quicksand',
         sans-serif;
     @apply whitespace-nowrap;
 }
@@ -848,7 +848,7 @@ input {
         border-top: 1px solid var(--ccn-line);
         background: #fff;
         box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.07);
-        font-family: "Quicksand", sans-serif;
+        font-family: 'Quicksand', sans-serif;
     }
 
     .ccn-mobile-nav a {
@@ -915,27 +915,13 @@ input {
     @apply text-[#fff];
 }
 
-.cc-menu-page
-    :is(
-        .ccm-card-cta,
-        .ccm-category,
-        .ccm-flavor,
-        .ccm-section-option,
-        .ccm-hero-button,
-        .ccm-search-form button
-    ):focus-visible,
-.cc-customer-page
-    :is(
-        .ccn-nav-link,
-        .ccn-cart-action,
-        .ccn-sign-in,
-        .ccn-mobile-nav a
-    ):focus-visible {
+.cc-menu-page :is(.ccm-card-cta, .ccm-category, .ccm-flavor, .ccm-section-option, .ccm-hero-button, .ccm-search-form button):focus-visible,
+.cc-customer-page :is(.ccn-nav-link, .ccn-cart-action, .ccn-sign-in, .ccn-mobile-nav a):focus-visible {
     outline: 3px solid #d49a21;
     outline-offset: 3px;
 }
 
-.cc-menu-page .ccm-search-form input[type="search"] {
+.cc-menu-page .ccm-search-form input[type='search'] {
     @apply min-w-0;
 }
 
@@ -967,7 +953,7 @@ input {
     --ccm-gold: #ffd66d;
     background: var(--ccm-paper);
     color: var(--ccm-ink);
-    font-family: "Poppins", "Quicksand", sans-serif;
+    font-family: 'Poppins', 'Quicksand', sans-serif;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -1073,7 +1059,7 @@ input {
 .ccm-hero h1 {
     margin: 17px 0 16px;
     font:
-        800 clamp(32px, 3.4vw, 48px) / 1.12 "Poppins",
+        800 clamp(32px, 3.4vw, 48px) / 1.12 'Poppins',
         sans-serif;
     letter-spacing: -0.05em;
 }
@@ -1170,11 +1156,7 @@ input {
     border: 1px solid rgba(255, 255, 255, 0.35);
     @apply rounded-full;
     @apply text-[#fff2df];
-    background: radial-gradient(
-        circle,
-        rgba(255, 255, 255, 0.16),
-        rgba(255, 255, 255, 0.025)
-    );
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.025));
     transform: rotate(-7deg);
 }
 
@@ -1232,14 +1214,14 @@ input {
 }
 
 .ccm-search-form {
-    width: min(100%, 412px);
-    @apply min-h-[50px];
+    width: min(100%, 360px);
+    @apply min-h-[44px];
     @apply shrink-0;
     @apply flex;
     @apply items-center;
-    @apply gap-[11px];
+    @apply gap-[8px];
     padding: 5px 5px 5px 15px;
-    @apply rounded-[12px];
+    @apply rounded-[10px];
     background: #fff;
     border: 1px solid #dedfdf;
     box-shadow: 0 4px 12px rgba(25, 33, 42, 0.035);
@@ -2039,7 +2021,7 @@ input {
     --ccc-shadow: 0 8px 26px rgba(49, 35, 27, 0.055);
     background: var(--ccc-soft);
     color: var(--ccc-ink);
-    font-family: "Quicksand", sans-serif;
+    font-family: 'Quicksand', sans-serif;
 }
 
 .cc-commerce-page .ccc-main *,
@@ -2079,7 +2061,7 @@ input {
     @apply underline;
 }
 
-.cc-commerce-page .ccc-breadcrumb [aria-current="page"] {
+.cc-commerce-page .ccc-breadcrumb [aria-current='page'] {
     color: var(--ccc-ink);
 }
 
@@ -2102,7 +2084,7 @@ input {
 
 .cc-commerce-page .ccc-page-heading h1 {
     font:
-        700 clamp(30px, 4vw, 43px) / 1.13 "Fredoka",
+        700 clamp(30px, 4vw, 43px) / 1.13 'Fredoka',
         sans-serif;
     letter-spacing: -0.035em;
     margin: 0 0 8px;
@@ -2164,7 +2146,7 @@ input {
     background: #fff;
     @apply text-[#8b9097];
     font:
-        700 11px "Quicksand",
+        700 11px 'Quicksand',
         sans-serif;
 }
 
@@ -2215,7 +2197,7 @@ input {
 .cc-commerce-page .ccc-summary-card h2,
 .cc-commerce-page .ccc-form-panel h2 {
     font:
-        700 22px/1.25 "Fredoka",
+        700 22px/1.25 'Fredoka',
         sans-serif;
     @apply m-0;
     letter-spacing: -0.025em;
@@ -2273,7 +2255,7 @@ input {
 
 .cc-commerce-page .ccc-item-details h3 {
     font:
-        700 19px/1.35 "Fredoka",
+        700 19px/1.35 'Fredoka',
         sans-serif;
     margin: 0 0 4px;
     overflow-wrap: anywhere;
@@ -2331,7 +2313,7 @@ input {
 
 .cc-commerce-page .ccc-line-total {
     font:
-        700 19px/1.4 "Fredoka",
+        700 19px/1.4 'Fredoka',
         sans-serif;
     @apply whitespace-nowrap;
 }
@@ -2363,7 +2345,7 @@ input {
     background: #fff;
     color: var(--ccc-ink);
     font:
-        800 14px "Quicksand",
+        800 14px 'Quicksand',
         sans-serif;
 }
 
@@ -2446,7 +2428,7 @@ input {
 .cc-commerce-page .ccc-summary-total strong {
     color: var(--ccc-red);
     font:
-        700 26px "Fredoka",
+        700 26px 'Fredoka',
         sans-serif;
     @apply whitespace-nowrap;
 }
@@ -2463,7 +2445,7 @@ input {
     background: var(--ccc-red);
     @apply text-[#fff];
     @apply cursor-pointer;
-    font-family: "Quicksand", sans-serif;
+    font-family: 'Quicksand', sans-serif;
     @apply text-[13px];
     @apply font-extrabold;
     @apply no-underline;
@@ -2533,7 +2515,7 @@ input {
 .cc-commerce-page .ccc-empty-state h2 {
     margin: 21px 0 9px;
     font:
-        700 29px "Fredoka",
+        700 29px 'Fredoka',
         sans-serif;
 }
 
@@ -2602,7 +2584,7 @@ input {
     background: #fff0f2;
     color: var(--ccc-red);
     font:
-        800 11px "Quicksand",
+        800 11px 'Quicksand',
         sans-serif;
 }
 
@@ -2650,7 +2632,7 @@ input {
     @apply rounded-[10px];
     border: 1px solid #d9d5d0;
     font:
-        600 13px "Quicksand",
+        600 13px 'Quicksand',
         sans-serif;
     color: var(--ccc-ink);
     padding: 11px 13px;
@@ -2730,7 +2712,7 @@ input {
     @apply w-[35px];
     @apply h-[35px];
     font:
-        700 18px "Fredoka",
+        700 18px 'Fredoka',
         sans-serif;
 }
 
@@ -2804,7 +2786,7 @@ input {
 
 .cc-commerce-page .ccc-review-info h3 {
     font:
-        700 15px/1.35 "Fredoka",
+        700 15px/1.35 'Fredoka',
         sans-serif;
     margin: 0 0 6px;
     overflow-wrap: anywhere;
@@ -2813,7 +2795,7 @@ input {
 .cc-commerce-page .ccc-review-info h3 span {
     color: var(--ccc-muted);
     font:
-        700 11px "Quicksand",
+        700 11px 'Quicksand',
         sans-serif;
 }
 
@@ -2827,7 +2809,7 @@ input {
 
 .cc-commerce-page .ccc-review-price {
     font:
-        700 13px "Fredoka",
+        700 13px 'Fredoka',
         sans-serif;
     @apply whitespace-nowrap;
 }
@@ -3008,7 +2990,7 @@ input {
     --ccx-gold: #ffd66d;
     background: var(--ccx-bg);
     color: var(--ccx-ink);
-    font-family: "Quicksand", sans-serif;
+    font-family: 'Quicksand', sans-serif;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -3150,7 +3132,7 @@ input {
 
 .ccx-intro-copy h1 {
     font:
-        700 clamp(27px, 3vw, 42px) / 1.16 "Fredoka",
+        700 clamp(27px, 3vw, 42px) / 1.16 'Fredoka',
         sans-serif;
     letter-spacing: -0.035em;
     margin: 12px 0 13px;
@@ -3180,7 +3162,7 @@ input {
 
 .ccx-intro-price strong {
     font:
-        700 28px/1.1 "Fredoka",
+        700 28px/1.1 'Fredoka',
         sans-serif;
     color: var(--ccx-red);
 }
@@ -3202,7 +3184,7 @@ input {
 
 .ccx-section-heading h2 {
     font:
-        700 clamp(24px, 2.3vw, 31px) / 1.2 "Fredoka",
+        700 clamp(24px, 2.3vw, 31px) / 1.2 'Fredoka',
         sans-serif;
     margin: 7px 0 6px;
     letter-spacing: -0.03em;
@@ -3254,7 +3236,7 @@ input {
     @apply p-0;
     @apply m-0;
     font:
-        700 17px/1.35 "Fredoka",
+        700 17px/1.35 'Fredoka',
         sans-serif;
     color: var(--ccx-ink);
 }
@@ -3284,7 +3266,7 @@ input {
     color: var(--ccx-red);
     @apply rounded-[9px];
     font:
-        800 11px "Quicksand",
+        800 11px 'Quicksand',
         sans-serif;
     @apply shrink-0;
 }
@@ -3296,7 +3278,7 @@ input {
     padding: 6px 10px;
     @apply rounded-[99px];
     font:
-        700 10px "Quicksand",
+        700 10px 'Quicksand',
         sans-serif;
 }
 
@@ -3370,7 +3352,7 @@ input {
 
 .ccx-choice-price {
     font:
-        800 12px "Quicksand",
+        800 12px 'Quicksand',
         sans-serif;
     color: var(--ccx-red);
     @apply whitespace-nowrap;
@@ -3431,7 +3413,7 @@ input {
 .ccx-summary-heading h2 {
     margin: 7px 0 6px;
     font:
-        700 26px "Fredoka",
+        700 26px 'Fredoka',
         sans-serif;
     letter-spacing: -0.035em;
 }
@@ -3557,7 +3539,7 @@ input {
     background: #fff;
     @apply rounded-[10px];
     font:
-        700 17px "Fredoka",
+        700 17px 'Fredoka',
         sans-serif;
 }
 
@@ -3567,7 +3549,7 @@ input {
     @apply m-0;
 }
 
-.ccx-quantity-group input[type="number"] {
+.ccx-quantity-group input[type='number'] {
     -moz-appearance: textfield;
     appearance: textfield;
 }
@@ -3589,7 +3571,7 @@ input {
 .ccx-final-total strong {
     color: var(--ccx-red);
     font:
-        700 28px "Fredoka",
+        700 28px 'Fredoka',
         sans-serif;
     @apply whitespace-nowrap;
 }
@@ -3818,7 +3800,7 @@ input {
     @apply gap-[8px];
 }
 
-.ccx-extra-count input[type="number"] {
+.ccx-extra-count input[type='number'] {
     @apply w-[75px];
     @apply min-h-[42px];
     padding: 8px;
@@ -3868,7 +3850,7 @@ input {
     --cco-shadow: 0 8px 27px rgba(41, 36, 32, 0.055);
     background: var(--cco-bg);
     color: var(--cco-ink);
-    font-family: "Quicksand", sans-serif;
+    font-family: 'Quicksand', sans-serif;
 }
 
 .cc-orderflow-page .cco-main,
@@ -3908,7 +3890,7 @@ input {
     text-underline-offset: 3px;
 }
 
-.cc-orderflow-page .cco-breadcrumb [aria-current="page"] {
+.cc-orderflow-page .cco-breadcrumb [aria-current='page'] {
     color: var(--cco-ink);
 }
 
@@ -3932,7 +3914,7 @@ input {
 .cc-orderflow-page .cco-page-intro h1,
 .cc-orderflow-page .cco-confirm-hero h1 {
     font:
-        700 clamp(30px, 4vw, 43px) / 1.15 "Fredoka",
+        700 clamp(30px, 4vw, 43px) / 1.15 'Fredoka',
         sans-serif;
     letter-spacing: -0.035em;
     margin: 0 0 7px;
@@ -4003,7 +3985,7 @@ input {
 }
 
 .cc-orderflow-page .cco-filter-tab.is-active::after {
-    content: "";
+    content: '';
     @apply absolute;
     @apply left-[0];
     @apply right-[0];
@@ -4062,7 +4044,7 @@ input {
 
 .cc-orderflow-page .cco-card-identity h2 {
     font:
-        700 22px/1.25 "Fredoka",
+        700 22px/1.25 'Fredoka',
         sans-serif;
     margin: 5px 0 6px;
     letter-spacing: -0.02em;
@@ -4154,7 +4136,7 @@ input {
 .cc-orderflow-page .cco-card-amount strong {
     @apply block;
     font:
-        700 24px/1.4 "Fredoka",
+        700 24px/1.4 'Fredoka',
         sans-serif;
     @apply mt-[4px];
     @apply whitespace-nowrap;
@@ -4251,14 +4233,14 @@ input {
     background: #fff2f3;
     color: var(--cco-red);
     font:
-        700 28px "Fredoka",
+        700 28px 'Fredoka',
         sans-serif;
 }
 
 .cc-orderflow-page .cco-empty h2 {
     margin: 0 0 7px;
     font:
-        700 25px "Fredoka",
+        700 25px 'Fredoka',
         sans-serif;
 }
 
@@ -4328,7 +4310,7 @@ input {
 
 .cc-orderflow-page .cco-surface-header h2 {
     font:
-        700 22px/1.25 "Fredoka",
+        700 22px/1.25 'Fredoka',
         sans-serif;
     letter-spacing: -0.02em;
     @apply m-0;
@@ -4360,7 +4342,7 @@ input {
 }
 
 .cc-orderflow-page .cco-timeline-item:not(:last-child)::before {
-    content: "";
+    content: '';
     @apply absolute;
     @apply top-[29px];
     @apply bottom-[3px];
@@ -4503,7 +4485,7 @@ input {
 
 .cc-orderflow-page .cco-total-line strong {
     font:
-        700 22px "Fredoka",
+        700 22px 'Fredoka',
         sans-serif;
     @apply whitespace-nowrap;
     color: var(--cco-red);
@@ -4518,7 +4500,7 @@ input {
 
 .cc-orderflow-page .cco-total-line--light strong {
     font:
-        800 12px "Quicksand",
+        800 12px 'Quicksand',
         sans-serif;
     color: var(--cco-ink);
 }
@@ -4602,7 +4584,7 @@ input {
 .cc-orderflow-page .cco-receipt-strip .cco-receipt-total {
     color: var(--cco-red);
     font:
-        700 22px "Fredoka",
+        700 22px 'Fredoka',
         sans-serif;
 }
 
@@ -4817,7 +4799,7 @@ body.cc-profile-page {
 
 .ccp-page {
     padding: 42px 20px 95px;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
 }
 
 .ccp-container {
@@ -5573,7 +5555,7 @@ body.cc-profile-page {
     background: #a60b24;
 }
 
-.cc-confirm-modal [data-tone="danger"] {
+.cc-confirm-modal [data-tone='danger'] {
     color: inherit;
 }
 
@@ -5637,7 +5619,7 @@ body.cc-profile-page {
     color: #48556b;
     cursor: pointer;
 }
-.cc-checkout-page .ccc-field label.ccc-save-contact > input[type="checkbox"] {
+.cc-checkout-page .ccc-field label.ccc-save-contact > input[type='checkbox'] {
     display: inline-block;
     flex: 0 0 16px;
     box-sizing: border-box;
@@ -5661,22 +5643,270 @@ body.cc-profile-page {
 }
 
 /* Customer quantity stepper and responsive product preview. */
-.ccx-extra-stepper { display:inline-flex; align-items:center; gap:4px; }
-.ccx-extra-stepper button { width:42px; min-height:44px; border:1px solid #d7dde5; border-radius:9px; background:#fff; color:#293244; font-family:inherit; font-weight:700; font-size:20px; line-height:1; cursor:pointer; touch-action:manipulation; }
-.ccx-extra-stepper button:disabled { opacity:.35; cursor:not-allowed; }
-.ccx-extra-stepper input[type=number] { width:52px; min-width:0; height:44px; padding:4px; }
-.ccx-extra-stepper input[type=number]::-webkit-inner-spin-button,
-.ccx-extra-stepper input[type=number]::-webkit-outer-spin-button { appearance:none; margin:0; }
-.ccx-extra-stepper input[type=number] { appearance:textfield; -moz-appearance:textfield; }
-.ccx-extra-stepper button:focus-visible, .ccx-photo-preview:focus-visible, .cc-photo-preview-button:focus-visible, .cc-photo-close:focus-visible { outline:3px solid #c8102e; outline-offset:3px; }
-.ccx-photo-preview { display:block; width:100%; border:0; padding:0; background:transparent; cursor:zoom-in; }
-.cc-photo-preview-button { width:100%; border:0; border-bottom:1px solid #f0e8e2; padding:0; font:inherit; cursor:zoom-in; }
-.cc-photo-dialog { position:fixed; inset:0; margin:auto; padding:0; width:min(92vw,580px); max-height:86dvh; border:1px solid #e5e1df; border-radius:16px; background:#fff; color:#263044; box-shadow:0 18px 75px #0004; overflow:hidden; }
-.cc-photo-dialog:not([open]) { display:none; }
-.cc-photo-dialog::backdrop { background:rgba(12,17,25,.64); }
-.cc-photo-dialog-inner { display:flex; flex-direction:column; max-height:86dvh; }
-.cc-photo-dialog-header { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:12px 16px; }
-.cc-photo-dialog-header h2 { margin:0; font-size:16px; font-weight:750; overflow-wrap:anywhere; }
-.cc-photo-close { border:1px solid #e4e4e7; border-radius:9px; background:#fff; color:#263044; width:40px; height:40px; font-size:25px; line-height:1; flex-shrink:0; cursor:pointer; }
-.cc-photo-large { display:block; width:100%; height:auto; max-height:calc(86dvh - 68px); min-height:0; object-fit:contain; background:#faf7f3; }
-@media (max-width:640px) { .ccx-extra-row .ccx-choice-name { min-width:0; } .ccx-extra-count { width:100%; justify-content:flex-end; } .cc-photo-dialog { width:min(94vw,540px); max-height:78dvh; } .cc-photo-dialog-inner { max-height:78dvh; } .cc-photo-large { max-height:calc(78dvh - 68px); } }
+.ccx-extra-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.ccx-extra-stepper button {
+    width: 42px;
+    min-height: 44px;
+    border: 1px solid #d7dde5;
+    border-radius: 9px;
+    background: #fff;
+    color: #293244;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.ccx-extra-stepper button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+.ccx-extra-stepper input[type='number'] {
+    width: 52px;
+    min-width: 0;
+    height: 44px;
+    padding: 4px;
+}
+.ccx-extra-stepper input[type='number']::-webkit-inner-spin-button,
+.ccx-extra-stepper input[type='number']::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+.ccx-extra-stepper input[type='number'] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+.ccx-extra-stepper button:focus-visible,
+.ccx-photo-preview:focus-visible,
+.cc-photo-preview-button:focus-visible,
+.cc-photo-close:focus-visible {
+    outline: 3px solid #c8102e;
+    outline-offset: 3px;
+}
+.ccx-photo-preview {
+    display: block;
+    width: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: zoom-in;
+}
+.cc-photo-preview-button {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid #f0e8e2;
+    padding: 0;
+    font: inherit;
+    cursor: zoom-in;
+}
+.cc-photo-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    padding: 0;
+    width: min(92vw, 580px);
+    max-height: 86dvh;
+    border: 1px solid #e5e1df;
+    border-radius: 16px;
+    background: #fff;
+    color: #263044;
+    box-shadow: 0 18px 75px #0004;
+    overflow: hidden;
+}
+.cc-photo-dialog:not([open]) {
+    display: none;
+}
+.cc-photo-dialog::backdrop {
+    background: rgba(12, 17, 25, 0.64);
+}
+.cc-photo-dialog-inner {
+    display: flex;
+    flex-direction: column;
+    max-height: 86dvh;
+}
+.cc-photo-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+}
+.cc-photo-dialog-header h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+.cc-photo-close {
+    border: 1px solid #e4e4e7;
+    border-radius: 9px;
+    background: #fff;
+    color: #263044;
+    width: 40px;
+    height: 40px;
+    font-size: 25px;
+    line-height: 1;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+.cc-photo-large {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: calc(86dvh - 68px);
+    min-height: 0;
+    object-fit: contain;
+    background: #faf7f3;
+}
+@media (max-width: 640px) {
+    .ccx-extra-row .ccx-choice-name {
+        min-width: 0;
+    }
+    .ccx-extra-count {
+        width: 100%;
+        justify-content: flex-end;
+    }
+    .cc-photo-dialog {
+        width: min(94vw, 540px);
+        max-height: 78dvh;
+    }
+    .cc-photo-dialog-inner {
+        max-height: 78dvh;
+    }
+    .cc-photo-large {
+        max-height: calc(78dvh - 68px);
+    }
+}
+
+/* Final visual cleanup: retain the branded layout, compact repeated content. */
+.ccm-card-body {
+    gap: 10px;
+}
+.cc-menu-page .ccm-card-description {
+    min-height: 0;
+    margin: 0;
+    line-height: 1.55;
+}
+.ccm-card-bottom {
+    padding-top: 12px;
+}
+.ccm-card-price strong,
+.ccc-summary-total strong,
+.cco-order-total strong {
+    font-variant-numeric: tabular-nums;
+}
+.ccx-intro-copy,
+.ccx-summary-card {
+    min-width: 0;
+}
+.ccx-panel-help {
+    line-height: 1.5;
+}
+.ccc-summary-card {
+    min-width: 0;
+}
+.cc-orderflow-page .cco-order-card-content {
+    padding-block: 14px 18px;
+}
+.cc-orderflow-page .cco-order-card-footer {
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.cc-orderflow-page .cco-product-summary {
+    overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+    .ccm-card-body {
+        gap: 8px;
+    }
+    .cc-orderflow-page .cco-order-card-content {
+        padding-block: 12px 16px;
+    }
+}
+
+/* Final density pass: retain the original layout, with less repetitive space. */
+.cc-orderflow-page .cco-breadcrumb {
+    padding: 18px 0 12px;
+}
+.cc-orderflow-page .cco-page-intro {
+    padding: 8px 0 20px;
+    gap: 16px;
+}
+.cc-orderflow-page .cco-order-list {
+    gap: 12px;
+}
+.cc-orderflow-page .cco-order-card-top {
+    padding: 18px 22px 10px;
+}
+.cc-orderflow-page .cco-order-card-content {
+    padding: 8px 22px 16px;
+    gap: 18px;
+}
+.cc-orderflow-page .cco-order-card-footer {
+    padding: 12px 22px;
+    gap: 10px;
+}
+.cc-orderflow-page .cco-product-summary {
+    margin: 5px 0 3px;
+}
+.cc-orderflow-page .cco-card-amount strong {
+    font-variant-numeric: tabular-nums;
+}
+.ccx-panel-help {
+    margin: 8px 0 12px;
+}
+.ccx-summary-card {
+    padding: 20px;
+}
+.ccx-summary-heading h2 {
+    margin: 4px 0 6px;
+}
+.ccx-summary-heading p {
+    margin-bottom: 16px;
+}
+@media (max-width: 640px) {
+    .cc-orderflow-page .cco-page-intro {
+        padding: 6px 0 16px;
+        gap: 12px;
+    }
+    .cc-orderflow-page .cco-order-card-top {
+        padding: 14px 16px 8px;
+    }
+    .cc-orderflow-page .cco-order-card-content {
+        padding: 8px 16px 14px;
+        gap: 12px;
+    }
+    .cc-orderflow-page .cco-order-card-footer {
+        padding: 12px 16px;
+    }
+    .ccx-summary-card {
+        padding: 16px;
+    }
+}
+/* Customer menu search bar */
+@media (min-width: 791px) {
+    .ccm-search-form {
+        width: min(100%, 360px);
+        @apply min-h-[44px] gap-[8px] rounded-[10px];
+        padding: 4px 4px 4px 12px;
+    }
+
+    .ccm-search-icon {
+        @apply w-[16px] h-[16px];
+    }
+
+    .cc-menu-page .ccm-main .ccm-search-form input {
+        @apply text-[13px];
+    }
+
+    .cc-menu-page .ccm-main .ccm-search-form button {
+        @apply min-w-[68px] min-h-[34px];
+        @apply text-[12px] font-semibold rounded-[8px];
+        padding: 6px 12px;
+    }
+}

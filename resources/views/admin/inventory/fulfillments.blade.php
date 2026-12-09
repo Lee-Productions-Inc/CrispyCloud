@@ -2,13 +2,12 @@
 @section('title', 'Inventory · Delivered Order Audit')
 @section('content')
 <div class="a-page-head ai-heading">
-    <div><h1>Delivered Order Stock Audit</h1>
+    <div><h1>Stock deduction audit</h1>
 
     </div>
     <a class="ai-button ai-button-subtle" href="{{ route('admin.inventory.recipes.index') }}">Review recipes</a>
 </div>
 @include('admin.inventory.partials.nav')
-<div class="air-hint">Recorded = deduction receipt saved. Do not deduct historical orders again.</div>
 <section class="a-panel ai-panel" aria-label="Delivered orders with stock records">
     <div class="ai-section-head"><div><h2>Fulfilled order records</h2><p>Online and walk-in orders · read-only</p></div></div>
     <form action="{{ route('admin.inventory.fulfillments') }}" class="ai-filter air-audit-filter" method="GET">
@@ -41,7 +40,7 @@
                 @endphp
                 <tr>
                     <td><strong>#CP-{{ $order->order_id }}</strong><small>{{ $order->order_type === 'Walk-in' ? 'Walk-in POS' : 'Online delivery' }} · {{ $order->items_count }} item(s)</small></td>
-                    <td>{{ $order->order_date?->format('M d, Y · h:i A') ?? '—' }}<small>Order creation time</small></td>
+                    <td>{{ $order->order_date?->format('M d, Y · h:i A') ?? '—' }}</td>
                     <td>
                         @if($receipt)
                             <span class="air-audit-badge is-recorded">✓ Recorded</span>
@@ -56,9 +55,10 @@
                 <tr class="air-audit-details-row"><td colspan="4">
                     <details class="air-audit-details"><summary>Stock movements for #CP-{{ $order->order_id }} <span aria-hidden="true">⌄</span></summary>
                         @if($receipt)
-                            <p class="air-detail-note">Deduction performed by {{ $adminNames[$receipt->admin_user_id] ?? ('Admin #' . $receipt->admin_user_id) }}. </p>
+                            <p class="air-detail-note">Recorded by {{ $adminNames[$receipt->admin_user_id] ?? ('Admin #' . $receipt->admin_user_id) }}. </p>
+                            <p class="air-detail-note">Recorded ingredient cost: {{ $receipt->total_ingredient_cost === null ? 'Unavailable' : '₱' . number_format((float)$receipt->total_ingredient_cost, 2) }}</p>
                             @if($lines->isEmpty())
-                                <p class="air-detail-note"><strong>No tracked ingredient movements.</strong> Check the recipe if unexpected.</p>
+                                <p class="air-detail-note"><strong>No tracked stock movements.</strong> Check the recipe if unexpected.</p>
                             @else
                                 <div class="air-movement-list">
                                     @foreach($lines as $movement)
@@ -81,5 +81,4 @@
         </div>@endif
     @endif
 </section>
-<div class="air-hint">Historical recipes cannot be reconstructed from current settings.</div>
 @endsection

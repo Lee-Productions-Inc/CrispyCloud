@@ -9,7 +9,7 @@
 
 @php
     $price = fn (int $cents): string => '₱' . number_format($cents / 100, 2);
-    $totalQuantity = collect($items)->sum(fn ($item) => (int) ($item['quantity'] ?? 0));
+    $totalQuantity = \App\Support\CustomerItemCount::cart($items);
 @endphp
 
 @section('content')
@@ -25,9 +25,7 @@
 
         <div class="ccc-page-heading">
             <div>
-                <span class="ccc-eyebrow">ALMOST THERE</span>
                 <h1>Checkout<span class="ccc-heading-period">.</span></h1>
-                <p>Confirm your delivery details and review your payment choice before ordering.</p>
             </div>
             <a class="ccc-secondary-link" href="{{ route('customer.cart.index') }}"><span aria-hidden="true">←</span> Back to cart</a>
         </div>
@@ -53,7 +51,6 @@
                         <div class="ccc-section-number" aria-hidden="true">01</div>
                         <div>
                             <h2 id="ccc-delivery-title">Delivery details</h2>
-                            <p>We'll use these details for this specific order.</p>
                         </div>
                     </div>
                     <div class="ccc-fields-grid">
@@ -84,7 +81,7 @@
                             @error('postal_code')<p class="ccc-field-error">{{ $message }}</p>@enderror
                         </div>
                     </div>
-                    <p class="ccc-inline-tip">{{ $defaultAddress ? 'Your default saved address is filled in. You can edit it for this order.' : 'No default address saved yet. Enter where you want your food delivered.' }} <a href="{{ route('customer.profile.index') }}#addresses">Manage saved addresses</a></p>
+                    <p class="ccc-inline-tip">{{ $defaultAddress ? 'Using your saved address.' : 'No saved default address.' }} <a href="{{ route('customer.profile.index') }}#addresses">Manage saved addresses</a></p>
                 </section>
 
                 <section class="ccc-card ccc-form-panel rounded-2xl" aria-labelledby="ccc-payment-title">
@@ -92,7 +89,6 @@
                         <div class="ccc-section-number" aria-hidden="true">02</div>
                         <div>
                             <h2 id="ccc-payment-title">Payment method</h2>
-                            <p>Choose how you'd like to pay.</p>
                         </div>
                     </div>
                     <fieldset class="ccc-payment-fieldset">
@@ -106,7 +102,7 @@
                             <label class="ccc-payment-choice">
                                 <input type="radio" name="payment_method" value="GCash" @checked(old('payment_method') === 'GCash')>
                                 <span class="ccc-payment-symbol" aria-hidden="true">G</span>
-                                <span class="ccc-payment-description"><strong>GCash (demo)</strong><small>Recorded as Paid on confirmation. No real transfer.</small></span>
+                                <span class="ccc-payment-description"><strong>GCash (demo)</strong><small>Simulated payment; no real transfer.</small></span>
                             </label>
                         </div>
                         @error('payment_method')<p class="ccc-field-error">{{ $message }}</p>@enderror
@@ -117,7 +113,7 @@
                             <input id="gcash-reference" type="text" name="reference_number" inputmode="numeric" pattern="[0-9]{9,12}" minlength="9" maxlength="12" autocomplete="off" value="{{ old('reference_number') }}" placeholder="9–12 digits" aria-describedby="gcash-ref-help">
                             @error('reference_number')<p class="ccc-field-error">{{ $message }}</p>@enderror
                         </div>
-                        <p id="gcash-ref-help" class="ccc-inline-tip">Enter a 9–12 digit test reference. No real money is processed. Never enter your GCash PIN or password.</p>
+                        <p id="gcash-ref-help" class="ccc-inline-tip">Use a 9–12 digit test reference. Never enter your GCash PIN or password.</p>
                     </div>
                 </section>
 
@@ -160,7 +156,6 @@
             </div>
 
             <aside class="ccc-card ccc-summary-card ccc-checkout-summary rounded-2xl" aria-labelledby="ccc-summary-title">
-                <span class="ccc-eyebrow">FINAL REVIEW</span>
                 <h2 id="ccc-summary-title">Payment summary</h2>
                 <div class="ccc-summary-rows">
                     <div><span>Subtotal</span><strong>{{ $price($subtotalCents) }}</strong></div>
@@ -168,7 +163,7 @@
                 </div>
                 <div class="ccc-summary-total"><span>Total due</span><strong>{{ $price($totalCents) }}</strong></div>
                 <button type="submit" class="ccc-primary-button">Place order <span aria-hidden="true">→</span></button>
-                <p class="ccc-small-print">Your order will start as <strong>Preparing</strong>. GCash demo payments are recorded as Paid; COD stays Pending until cash is received.</p>
+                <p class="ccc-small-print"><strong>Preparing</strong> on submission. GCash demo: Paid; COD: Pending until cash is received.</p>
                 <div class="ccc-summary-support"><a href="{{ route('customer.cart.index') }}">← Return to cart</a></div>
             </aside>
         </form>
